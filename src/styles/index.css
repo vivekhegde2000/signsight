@@ -283,12 +283,22 @@
     }
   }
 
+  /* Reduced motion: no animation and no transition. State changes (hover, the
+     day/night switch) apply at once, so colours never pass through a
+     low-contrast in-between state.
+     - Animations keep a tiny duration so `animationend` still fires (Radix
+       waits for it before unmounting).
+     - Transitions get a zero duration, so none starts at all. A tiny duration
+       on `*` would start a transition on every element for every change. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }

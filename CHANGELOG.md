@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- With "reduce motion" turned on, colour changes (the day/night switch, hover states) now apply at once. Before, buttons still faded for 200 ms and briefly showed low-contrast colours.
+- The accessibility end-to-end test waits for fonts and transitions to settle before scanning, so it no longer fails at random on slow CI machines.
+
+### Changed
+
+- Dependabot no longer proposes TypeScript 7 (unsupported by typescript-eslint, D-012) or a major `@types/node` version that does not match the Node version in `.nvmrc`.
+
 ## [0.1.0] — Foundation (M0)
 
 ### Added

@@ -25,7 +25,27 @@ async function loadedFontFamilies(page: Page): Promise<string[]> {
   );
 }
 
+/**
+ * Wait until fonts are loaded and every finite animation or transition has
+ * finished, so checks never read a half-way state (for example text colour and
+ * background part-way through a theme change). Endless animations are ignored.
+ */
+async function waitForVisualsToSettle(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    for (let pass = 0; pass < 10; pass += 1) {
+      const running = document.getAnimations().filter((animation) => {
+        const end = animation.effect?.getComputedTiming().endTime;
+        return animation.playState === 'running' && Number.isFinite(Number(end));
+      });
+      if (running.length === 0) return;
+      await Promise.allSettled(running.map((animation) => animation.finished));
+    }
+  });
+}
+
 async function expectNoAccessibilityViolations(page: Page): Promise<void> {
+  await waitForVisualsToSettle(page);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
     .analyze();
@@ -60,6 +80,28 @@ test.describe('Welcome page', () => {
     await page.getByRole('switch', { name: 'Night' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
     await expectNoAccessibilityViolations(page);
+  });
+
+  test('changes theme at once, with no fade, when the user prefers reduced motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await waitForVisualsToSettle(page);
+
+    // Two frames after the click nothing may still be animating: a colour fade
+    // would pass through low-contrast states (and ignore the user's setting).
+    const stillAnimating = await page.evaluate(async () => {
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      document.querySelector<HTMLElement>('[role="switch"]')?.click();
+      await nextFrame();
+      await nextFrame();
+      await nextFrame();
+      return document.getAnimations().filter((a) => a.playState === 'running').length;
+    });
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    expect(stillAnimating).toBe(0);
   });
 
   test('remembers the night theme across reloads', async ({ page }) => {
