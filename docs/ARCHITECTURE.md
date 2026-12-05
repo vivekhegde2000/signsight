@@ -1,0 +1,204 @@
+# Architecture
+
+## Overview
+
+SignSight is a **static, client-only web app**. There is no backend. All image processing, rendering and storage happen in the browser.
+
+```
+┌──────────────────────────── Browser ────────────────────────────┐
+│                                                                  │
+│  Photo input ──► Placement (4 corners) ──┐                       │
+│                                          ▼                       │
+│  Designer (Konva, flat board) ──► Compositor (WebGL2) ──► Export │
+│                                          ▲                       │
+│                 Zustand store  ◄─────────┘                       │
+│                      │                                           │
+│                Dexie / IndexedDB  (projects, photos, settings)   │
+└──────────────────────────────────────────────────────────────────┘
+        ▲ static files only
+   Netlify (HTML, JS, CSS, fonts, templates)
+```
+
+## Tech stack
+
+All dependencies must have a permissive licence (see [Conventions](CONVENTIONS.md#dependencies-and-licences)).
+
+| Area | Choice | Licence | Phase |
+|---|---|---|---|
+| Language | TypeScript (strict) | Apache-2.0 | 1 |
+| Framework / build | React, Vite | MIT | 1 |
+| Styling / UI | Tailwind CSS, shadcn/ui (Radix) | MIT | 1 |
+| Icons | Lucide | ISC | 1 |
+| Board designer | Konva, react-konva | MIT | 1 |
+| Perspective compositor | WebGL2 + own shaders | — | 1 |
+| Geometry | Own homography module (`src/lib/geometry`) | — | 1 |
+| State | Zustand, zundo (undo/redo) | MIT | 1 |
+| Storage | Dexie (IndexedDB) | Apache-2.0 | 1 |
+| Fonts | Fontsource (Noto family, Baloo 2, Mukta, Poppins, Anton, Yatra One, Rozha One, etc.) | OFL / MIT | 1 |
+| PWA | vite-plugin-pwa (Workbox) | MIT | 1 |
+| Compare slider | react-compare-slider | MIT | 1 |
+| Image compression | browser-image-compression | MIT | 1 |
+| Colour | culori; node-vibrant | MIT | 1; 2 |
+| UI translations | react-i18next | MIT | 1 (English only), 2 (more languages) |
+| PDF quotation | pdf-lib | MIT | 2 |
+| Share links | lz-string | MIT | 2 |
+| In-browser AI | Transformers.js, ONNX Runtime Web | Apache-2.0 / MIT | 3 |
+| Testing | Vitest, Testing Library, Playwright | MIT / Apache-2.0 | 1 |
+| Lint / format | ESLint, Prettier | MIT | 1 |
+
+## Coordinate systems
+
+| Space | Range | Used for |
+|---|---|---|
+| **Photo space** | `x, y` in `0..1` (normalised) | Board corners. Independent of photo resolution. |
+| **Design space** | Width `1000` units, height `1000 / aspect` | All design elements. Independent of output size. |
+| **Output space** | Pixels | Screen preview and export only. Never stored. |
+
+Corners are always stored in order **top-left, top-right, bottom-right, bottom-left**.
+
+## Rendering pipeline
+
+The design is edited **flat** (front-on) in Konva. The compositor places it on the photo **in perspective**. On mobile these are two tabs (Design / Preview); on desktop they sit side by side.
+
+1. **Photo → texture.** Decode with orientation correction, cap the working copy at the GPU's `MAX_TEXTURE_SIZE` (at most 4096 px), upload as a WebGL texture.
+2. **Design → texture.** Konva renders the flat board to an offscreen canvas at a resolution matched to the board's on-screen size. Emissive parts (glowing text or background) are rendered to a second **glow mask** canvas.
+3. **Homography.** Compute the 3×3 matrix mapping the design rectangle to the 4 corners. The fragment shader applies the **inverse** homography per pixel, so perspective is exact (no triangle seams or affine distortion).
+4. **Material & lighting.**
+   - Sample the photo in a ring around the board to estimate ambient brightness and colour cast; apply it to non-emissive pixels.
+   - Add a soft contact shadow at the board edges; ACP 3D letters get an offset extrusion and shadow.
+   - Add slight grain to match the photo so the board does not look pasted on.
+5. **Night mode.** Darken and cool the photo; draw glow-mask pixels at full brightness; add bloom (downsample → blur → additive blend), tinted by the material (white glow box, coloured neon).
+6. **Export.** Run the same pipeline into an offscreen framebuffer at export resolution, then `canvas.toBlob()`.
+
+**Fonts:** load on demand per script with Fontsource. Always `await document.fonts.load(...)` before rasterising text, then redraw Konva.
+
+**Unsupported devices:** WebGL2 is required. If it is missing, show a clear message. No fallback renderer in Phase 1.
+
+## Data model
+
+```ts
+type Point = { x: number; y: number };                // photo space, 0..1
+type Quad = [Point, Point, Point, Point];             // TL, TR, BR, BL
+
+interface Project {
+  id: string;
+  schemaVersion: number;
+  name: string;
+  photoId: string;                                    // key in `blobs`
+  boards: Board[];                                    // Phase 1: exactly one
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface Board {
+  id: string;
+  corners: Quad;
+  realSize?: { width: number; height: number; unit: 'ft' | 'in' | 'cm' | 'mm' };
+  variants: Design[];                                 // 1..3
+  activeVariant: number;
+}
+
+interface Design {
+  id: string;
+  name: string;
+  aspect: number;                                     // width / height
+  material: MaterialId;
+  background: Fill;
+  elements: DesignElement[];                          // design space units
+}
+
+type DesignElement = TextElement | ImageElement | ShapeElement;
+
+interface BaseElement {
+  id: string;
+  x: number; y: number; width: number; height: number;
+  rotation: number; opacity: number;
+  glows?: boolean;                                    // part of the night glow mask
+}
+
+interface TextElement extends BaseElement {
+  type: 'text';
+  text: string;
+  fontFamily: string; fontWeight: number; fontSize: number;
+  fill: Fill;
+  stroke?: { color: string; width: number };
+  shadow?: { color: string; blur: number; dx: number; dy: number };
+  align: 'left' | 'center' | 'right';
+  letterSpacing: number; lineHeight: number;
+}
+
+interface ImageElement extends BaseElement { type: 'image'; blobId: string }
+interface ShapeElement extends BaseElement { type: 'rect' | 'ellipse' | 'line'; fill: Fill; cornerRadius?: number }
+
+type Fill =
+  | { type: 'solid'; color: string }
+  | { type: 'linear'; angle: number; stops: { offset: number; color: string }[] };
+
+type MaterialId = 'flex' | 'acp-3d' | 'glow-box' | 'neon' | 'acrylic';   // Phase 2 adds more
+```
+
+**Materials** are data, not code branches: each defines its surface finish, letter depth, edge shadow strength and which layers glow at night.
+
+**Templates** are JSON files (`public/templates/*.json`) holding a `Design` with placeholder text.
+
+## Storage (Dexie / IndexedDB)
+
+| Table | Key | Contents |
+|---|---|---|
+| `projects` | `id` (index `updatedAt`) | `Project` records |
+| `blobs` | `id` | Photos and uploaded logos as `Blob` |
+| `settings` | `key` | Preferences (units, last material, etc.) |
+| `rateCard` | `materialId` | Phase 2: prices per material |
+
+- Auto-save is debounced (about 500 ms after the last change).
+- `schemaVersion` plus Dexie version upgrades handle migrations. Every migration has a unit test.
+- Ask the browser for persistent storage (`navigator.storage.persist()`) so saved projects are not evicted.
+
+## Folder structure
+
+```
+signsight/
+├─ docs/                     # these documents
+├─ public/
+│  ├─ templates/             # board templates (JSON)
+│  └─ icons/                 # PWA icons
+├─ src/
+│  ├─ app/                   # app shell, routing, providers
+│  ├─ features/
+│  │  ├─ projects/           # project list, create, rename, delete
+│  │  ├─ photo/              # upload, camera, compression
+│  │  ├─ placement/          # 4-corner editor, loupe
+│  │  ├─ designer/           # Konva editor, element panels, templates
+│  │  ├─ render/             # WebGL2 compositor, shaders, materials
+│  │  ├─ compare/            # before/after, variants side by side
+│  │  └─ export/             # image export, share (PDF in Phase 2)
+│  ├─ lib/                   # pure TS: geometry, colour, units — no React
+│  ├─ store/                 # Zustand stores
+│  ├─ db/                    # Dexie schema and migrations
+│  ├─ i18n/                  # translation files
+│  └─ components/ui/         # shadcn/ui components
+├─ tests/e2e/                # Playwright tests and fixture photos
+├─ .github/workflows/        # CI
+└─ netlify.toml
+```
+
+## Performance
+
+- Code-split per screen. Lazy-load fonts per script, pdf-lib (Phase 2) and AI (Phase 3).
+- Image decoding and compression run in a Web Worker.
+- Re-render the compositor only when inputs change (corners, design texture, mode), never on every frame.
+
+## Testing
+
+| Level | Tool | Covers |
+|---|---|---|
+| Unit | Vitest | Homography, unit conversion, colour, aspect estimation, DB migrations |
+| Component | Vitest + Testing Library | Designer panels, placement controls |
+| End-to-end | Playwright (Chromium + WebKit, mobile viewport) | Upload → place → design → preview → export |
+| Visual | Playwright screenshot comparison | Compositor output for a fixed fixture photo and design, day and night |
+
+## Phase 3: in-browser AI
+
+- Models load from the Hugging Face CDN on first use and are cached by the browser. They are never bundled.
+- Candidate models: SlimSAM / MobileSAM (board detection), BiRefNet (background removal). Each model's licence must be checked before use.
+- Multi-threaded inference needs cross-origin isolation headers; see [Deployment](DEPLOYMENT.md#cross-origin-isolation-phase-3).
