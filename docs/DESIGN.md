@@ -63,11 +63,21 @@ The e2e suite runs axe (WCAG 2.1 AA) in both themes, so a regression fails CI.
 - **Cards:** soft, warm, long shadow (`shadow-card`); in night mode a deeper shadow.
 - **Texture:** a faint paper grain over the whole page (SVG noise as a data URI; multiply by day, screen by night).
 
+## Screens and components (M1)
+
+- **Dialogs** are bottom sheets on phones (with a grab handle, thumb-reachable buttons) and centred cards from `sm` up. Closing one returns focus to whatever opened it. A confirmation for something that cannot be undone puts focus on **Cancel** first.
+- **Board cards** are taped-photo frames: the thumbnail, the name, "Edited …", and a ⋯ menu. The whole card is the link; the menu sits above it.
+- **Start with a photo** offers the camera first on touch devices and the file picker first elsewhere; the drop zone is an extra for mouse users. The privacy promise is repeated at the moment the photo is chosen.
+- **Workspace**: the board name is edited in place and saved automatically; a quiet "Saved on this device" indicator is always visible. The step rail shows all five steps so the user sees what is coming; steps not built yet are marked "Coming soon".
+- **Toasts** confirm actions briefly at the bottom of the screen. Only errors interrupt screen readers.
+- **Status screens** (page not found, board not on this device, something went wrong) say what happened in plain words and always offer a way forward.
+
 ## Motion
 
 - Content rises in on first load (`animate-rise`, staggered with `animation-delay-*`).
 - The theme cross-fades colours for 450 ms; nothing else animates on switch.
 - The placement outline "marches" (dashed stroke) to signal it can be edited.
+- Sheets slide up, cards and menus pop in from their origin (100–320 ms); only `opacity`, `scale` and `translate` are animated.
 - All motion respects `prefers-reduced-motion: reduce`.
 
 ## Focus and accessibility
@@ -76,6 +86,8 @@ The e2e suite runs axe (WCAG 2.1 AA) in both themes, so a regression fails CI.
 - A skip link is the first focusable element.
 - Every control has a visible or programmatic label; icons are `aria-hidden` and never the only label.
 - Links that open a new tab say so to screen readers (`ExternalLink`).
+- After a client-side navigation, focus moves to the main content. After deleting something, focus goes to the page heading, never to `<body>`.
+- Touch targets are at least 44 × 44 px.
 
 ## Illustration
 

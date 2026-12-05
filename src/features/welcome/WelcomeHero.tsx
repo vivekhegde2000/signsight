@@ -1,4 +1,4 @@
-import { ArrowUpRight, Lightbulb, Ruler } from 'lucide-react';
+import { ArrowUpRight, Camera, Lightbulb, Ruler } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -9,7 +9,13 @@ import type { Theme } from '@/lib/theme';
 import { REPOSITORY_URL } from './links';
 import { ShopfrontScene } from './ShopfrontScene';
 
-export function WelcomeHero({ theme }: { theme: Theme }) {
+interface WelcomeHeroProps {
+  theme: Theme;
+  /** Start the flow: open the "start with a photo" dialog. */
+  onStart: () => void;
+}
+
+export function WelcomeHero({ theme, onStart }: WelcomeHeroProps) {
   const { t } = useTranslation();
   const isNight = theme === 'night';
 
@@ -49,14 +55,21 @@ export function WelcomeHero({ theme }: { theme: Theme }) {
           {t('hero.lede')}
         </p>
 
-        <div className="mt-9 flex flex-col items-start gap-4 animation-delay-260 motion-safe:animate-rise sm:flex-row sm:items-center">
-          <Button asChild size="lg">
-            <ExternalLink href={REPOSITORY_URL}>
+        <div className="mt-9 animation-delay-260 motion-safe:animate-rise">
+          <div className="flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:items-center">
+            <Button size="lg" onClick={onStart} className="max-sm:w-full">
+              <Camera aria-hidden="true" />
               {t('hero.cta')}
-              <ArrowUpRight aria-hidden="true" />
+            </Button>
+            <ExternalLink
+              href={REPOSITORY_URL}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-sm font-semibold underline decoration-line-strong decoration-2 underline-offset-4 transition-colors hover:decoration-accent"
+            >
+              {t('hero.secondary')}
+              <ArrowUpRight aria-hidden="true" className="size-4.5" />
             </ExternalLink>
-          </Button>
-          <p className="max-w-[18rem] text-sm leading-snug text-ink-muted">{t('hero.note')}</p>
+          </div>
+          <p className="mt-5 max-w-[26rem] text-sm leading-snug text-ink-muted">{t('hero.note')}</p>
         </div>
       </div>
 

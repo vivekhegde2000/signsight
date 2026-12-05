@@ -8,7 +8,7 @@ Built for **sign makers first**, and simple enough for anyone: shop owners, home
 
 ## Status
 
-🏗️ **Phase 0 — Foundation (M0).** Project skeleton, design language, CI and security headers are in place; the welcome page is live at **<https://boarddekho.netlify.app>**. Next: M1 (photo and projects). See the [Roadmap](docs/ROADMAP.md).
+🏗️ **Phase 1 — M1 done (photo and projects).** You can start a board from a photo (upload or camera), and boards are saved on the device: list, rename, duplicate, delete. Live at **<https://boarddekho.netlify.app>**. Next: M2 (board placement). See the [Roadmap](docs/ROADMAP.md).
 
 ## Getting started
 
