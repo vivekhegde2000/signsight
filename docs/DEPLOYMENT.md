@@ -6,11 +6,13 @@ SignSight is a static site. Netlify builds and hosts it; GitHub Actions runs the
 
 ## Environments
 
-| Environment | Trigger            | URL                                           |
-| ----------- | ------------------ | --------------------------------------------- |
-| Local       | `npm run dev`      | `http://localhost:5173`                       |
-| PR preview  | Every pull request | `deploy-preview-<n>--signsight.netlify.app`   |
-| Production  | Merge to `main`    | `signsight.netlify.app` (custom domain later) |
+| Environment | Trigger            | URL                                                                                      |
+| ----------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| Local       | `npm run dev`      | `http://localhost:5173`                                                                  |
+| PR preview  | Every pull request | `https://deploy-preview-<n>--boarddekho.netlify.app`                                     |
+| Production  | Merge to `main`    | [`https://boarddekho.netlify.app`](https://boarddekho.netlify.app) (custom domain later) |
+
+The Netlify project is named `boarddekho` ("see the board"), which sets the address. The app itself is still called SignSight.
 
 ## Pipeline
 
@@ -32,7 +34,8 @@ These steps need account access, so they are done by hand once.
 1. Netlify → **Add new site → Import an existing project → GitHub** → `vivekhegde2000/signsight`.
 2. Build settings come from `netlify.toml` (build `npm run build`, publish `dist`, Node 24). Leave the UI fields empty.
 3. Enable **Deploy Previews** for pull requests.
-4. Site name: `signsight` (if taken, choose another and update this document).
+4. Project name: `boarddekho` (done). Renaming it changes the address and breaks the old one.
+5. **Production branch must be `main`** (Project configuration → Build & deploy → Branches and deploy contexts). Previews only build for pushes made after the project was connected.
 
 **GitHub**
 

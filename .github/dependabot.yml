@@ -17,6 +17,15 @@ updates:
       runtime:
         dependency-type: production
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint supports TypeScript < 6.1 only, so `npm ci` fails on 7.x.
+      # Remove this entry when typescript-eslint supports TypeScript 7 (see D-012).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Node type definitions must match the Node version we run (.nvmrc = 24).
+      # Raise this together with .nvmrc and netlify.toml, never on its own.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /

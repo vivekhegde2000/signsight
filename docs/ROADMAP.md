@@ -21,7 +21,7 @@ Each milestone ends with a working, deployed app. Feature IDs refer to [Product]
 - [x] react-i18next wired up (English only); no hard-coded UI strings (enforced by ESLint)
 - [x] Folder structure as in [Architecture](ARCHITECTURE.md#folder-structure)
 - [x] GitHub Actions CI: lint, type check, format, unit tests, build, licence check, size budget, e2e
-- [ ] Netlify site connected; production and PR previews working (owner steps in [Deployment](DEPLOYMENT.md#one-time-setup-repository-owner))
+- [x] Netlify site connected: production live at <https://boarddekho.netlify.app>; PR previews enabled (owner steps in [Deployment](DEPLOYMENT.md#one-time-setup-repository-owner))
 - [x] `.nvmrc`, `netlify.toml`, security headers (CSP, HSTS, Permissions-Policy)
 - [x] Design language and welcome page (see [Design](DESIGN.md))
 
