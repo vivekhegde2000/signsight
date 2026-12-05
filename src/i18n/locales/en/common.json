@@ -1,0 +1,90 @@
+{
+  "app": {
+    "name": "SignSight",
+    "tagline": "See your signboard before you build it."
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "opensInNewTab": "(opens in a new tab)",
+    "home": "SignSight home"
+  },
+  "header": {
+    "followBuild": "Follow the build",
+    "followBuildShort": "GitHub"
+  },
+  "theme": {
+    "label": "Night",
+    "description": "Switch the page and the preview between day and night"
+  },
+  "hero": {
+    "status": "Now building",
+    "statusMilestone": "Foundation",
+    "eyebrow": "For sign makers, shop owners and new homes",
+    "titleLead": "See your board",
+    "titleAccent": "before it’s built.",
+    "lede": "Photograph the shopfront, gate or office wall. Mark where the board goes, design it in your own language, and see exactly how it will look by day and lit up at night — before anything is printed.",
+    "cta": "Follow the build on GitHub",
+    "note": "Free. No sign-up. Your photos never leave your phone."
+  },
+  "scene": {
+    "title_day": "A small shop by day, with a new signboard marked out above the shutter.",
+    "title_night": "The same shop at night. The new signboard glows like a backlit sign box.",
+    "caption_day": "Day preview",
+    "caption_night": "Night preview",
+    "boardSize": "8 ft × 2 ft",
+    "material": "Glow sign box"
+  },
+  "steps": {
+    "kicker": "How it works",
+    "title": "Five steps. About two minutes.",
+    "items": {
+      "photo": {
+        "title": "Photo",
+        "body": "Take a picture of the wall, gate or old board, or pick one from your gallery."
+      },
+      "place": {
+        "title": "Place",
+        "body": "Drag four corners to mark exactly where the new board will go."
+      },
+      "design": {
+        "title": "Design",
+        "body": "Add the name, phone and logo. Choose flex, ACP letters, a glow box or neon."
+      },
+      "preview": {
+        "title": "Preview",
+        "body": "See it in true perspective on your photo, by day and lit up at night."
+      },
+      "share": {
+        "title": "Share",
+        "body": "Send the preview on WhatsApp and get a yes before you print."
+      }
+    }
+  },
+  "principles": {
+    "kicker": "Our promises",
+    "title": "Built to be trusted at the shop counter.",
+    "items": {
+      "private": {
+        "title": "Stays on your phone",
+        "body": "Photos and designs are processed and saved on your device. Nothing is uploaded."
+      },
+      "noSignup": {
+        "title": "Open and start",
+        "body": "No account, no login, no OTP. Open the app and begin with a photo."
+      },
+      "scripts": {
+        "title": "Every script, shaped right",
+        "body": "Kannada, Hindi, Tamil, Telugu and more, with conjuncts and matras exactly as they should be."
+      },
+      "offline": {
+        "title": "Works where you work",
+        "body": "Install it once and use it at the customer’s shop, even with no signal."
+      }
+    }
+  },
+  "footer": {
+    "madeFor": "Made in India for the people who paint, print and put up its signs.",
+    "privacy": "No accounts. No uploads. No tracking.",
+    "version": "Version {{version}}"
+  }
+}

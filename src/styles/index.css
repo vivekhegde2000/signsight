@@ -1,0 +1,301 @@
+/*
+ * SignSight design tokens and base styles.
+ *
+ * Visual language: Indian hand-painted signage. Limewash paper, sindoor vermilion,
+ * marigold and peacock teal by day; sodium-lamp amber and neon by night.
+ * Typeface: Anek (Ek Type, OFL-1.1). One variable superfamily covers Latin,
+ * Kannada and Devanagari, with a width axis used for sign-painter condensed display.
+ *
+ * Every colour pair used for text was checked against WCAG 2.1 AA (see docs/DESIGN.md).
+ */
+@import 'tailwindcss';
+
+/* Latin carries the width axis (condensed display). Indic scripts use the lighter
+   weight-only files (about 65% smaller); each file downloads only when its script
+   appears on screen, thanks to unicode-range. */
+@import '@fontsource-variable/anek-latin/wdth.css';
+@import '@fontsource-variable/anek-kannada/index.css';
+@import '@fontsource-variable/anek-devanagari/index.css';
+
+@custom-variant night (&:where([data-theme='night'], [data-theme='night'] *));
+
+/* ── Theme values ─────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: light;
+
+  --canvas: #f5efe3; /* limewash */
+  --surface: #fbf8f2;
+  --surface-sunk: #ede4d3;
+  --ink: #1e1a15;
+  --ink-muted: #5c5348;
+  --line: #d8ccb8; /* decorative rules only */
+  --line-strong: #8c7f6e; /* component borders, 3:1 */
+
+  --accent: #c93d1c; /* sindoor: fills */
+  --accent-ink: #ffffff; /* text on accent */
+  --accent-text: #a8321a; /* accent-coloured text */
+  --marigold: #f2a20f;
+  --peacock: #0f5e5a;
+
+  --focus: #1e1a15;
+  --focus-halo: #f2a20f;
+
+  --grain-opacity: 0.35;
+  --shadow-card: 0 1px 0 rgb(30 26 21 / 0.06), 0 24px 48px -24px rgb(84 52 20 / 0.28);
+}
+
+[data-theme='night'] {
+  color-scheme: dark;
+
+  --canvas: #0e1020;
+  --surface: #171a2e;
+  --surface-sunk: #11142a;
+  --ink: #f2ecdf;
+  --ink-muted: #a9a4ba;
+  --line: #262a45;
+  --line-strong: #6a6f95;
+
+  --accent: #ffb83d; /* sodium lamp */
+  --accent-ink: #0e1020;
+  --accent-text: #ffb83d;
+  --marigold: #ffb83d;
+  --peacock: #4fe3d3; /* neon */
+
+  --focus: #ffb83d;
+  --focus-halo: #0e1020;
+
+  --grain-opacity: 0.12;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04), 0 30px 60px -30px rgb(0 0 0 / 0.7);
+}
+
+/* Illustration palette for the welcome shopfront (features/welcome/ShopfrontScene). */
+.scene {
+  --sky-top: #cfe4e1;
+  --sky-bottom: #f4ead6;
+  --sun: #f6c85f;
+  --wall: #ecdcc0;
+  --wall-shade: #dfcaa6;
+  --trim: #cdb48a;
+  --trim-dark: #9c8460;
+  --glass: #a9cfcf;
+  --shutter-panel: #0f5e5a;
+  --interior: #3a2d24;
+  --shelf: #6b5440;
+  --rolling-shutter: #bab4a7;
+  --rolling-line: #8f897d;
+  --counter: #0f5e5a;
+  --pavement: #d3c5aa;
+  --step: #bfae8e;
+  --pole: #3a3833;
+  --bulb: #efe9da;
+  --board-bg: #c93d1c;
+  --board-frame: #7a2410;
+  --board-text: #fff4df;
+  --board-sub: #ffc44d;
+  --board-glow: #ff9a5c;
+  --marigold-deep: #f08a10;
+  --leaf: #4c7d3c;
+  --leaf-dark: #33602b;
+  --pot: #b5562e;
+  --marking: #1e1a15;
+  --handle: #fbf8f2;
+}
+
+[data-theme='night'] .scene {
+  --sky-top: #0b0d1e;
+  --sky-bottom: #1e2242;
+  --sun: #f3e3b5;
+  --wall: #2b2a45;
+  --wall-shade: #24233c;
+  --trim: #36355c;
+  --trim-dark: #1a1930;
+  --glass: #ffc768;
+  --shutter-panel: #17384a;
+  --interior: #7a5330;
+  --shelf: #a37548;
+  --rolling-shutter: #3c3d57;
+  --rolling-line: #2a2b40;
+  --counter: #123a44;
+  --pavement: #191a2d;
+  --step: #222339;
+  --pole: #090a16;
+  --bulb: #ffd27a;
+  --board-bg: #ee5a2e;
+  --board-frame: #ffb07a;
+  --board-text: #fffaf0;
+  --board-sub: #ffe08a;
+  --board-glow: #ff8a4c;
+  --marigold-deep: #c46a12;
+  --leaf: #24442a;
+  --leaf-dark: #1a3320;
+  --pot: #5a2c1d;
+  --marking: #ffb83d;
+  --handle: #0e1020;
+}
+
+/* ── Tailwind theme mapping ───────────────────────────────────────────────── */
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-marigold: var(--marigold);
+  --color-peacock: var(--peacock);
+  --color-focus: var(--focus);
+
+  --shadow-card: var(--shadow-card);
+}
+
+@theme {
+  --font-sans:
+    'Anek Latin Variable', 'Anek Kannada Variable', 'Anek Devanagari Variable', ui-sans-serif,
+    system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 700ms var(--ease-out-quint) both;
+  --animate-march: march 1.2s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes march {
+    to {
+      stroke-dashoffset: -16;
+    }
+  }
+}
+
+/* ── Utilities ────────────────────────────────────────────────────────────── */
+
+/* Sign-painter display: condensed, heavy, tight. */
+@utility font-display {
+  font-stretch: 76%;
+  font-weight: 760;
+  letter-spacing: -0.005em;
+  line-height: 0.92;
+}
+
+/* Small spaced labels, like dimensions written on a workshop drawing. */
+@utility font-label {
+  font-stretch: 112%;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Tape-measure ticks: minor every 12px, major every 60px, on a baseline. */
+@utility tape {
+  border-bottom: 1.5px solid var(--line-strong);
+  background:
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 12px) bottom / 100%
+      6px no-repeat,
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1.5px, transparent 1.5px 60px) bottom /
+      100% 14px no-repeat;
+}
+
+@utility animation-delay-* {
+  animation-delay: calc(--value(integer) * 1ms);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    min-height: 100dvh;
+  }
+
+  /* Subtle paper grain so flat colour reads as a painted surface. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  [data-theme='night'] body::before {
+    mix-blend-mode: screen;
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+  }
+
+  ::selection {
+    background: var(--marigold);
+    color: #1e1a15;
+  }
+
+  /* One focus style everywhere: a solid ring with a contrasting halo, visible on any surface. */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px var(--focus-halo);
+    border-radius: 0.375rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html.theme-transition,
+    html.theme-transition *,
+    html.theme-transition *::before,
+    html.theme-transition *::after {
+      transition:
+        background-color 450ms var(--ease-out-quint),
+        color 450ms var(--ease-out-quint),
+        border-color 450ms var(--ease-out-quint),
+        fill 450ms var(--ease-out-quint),
+        stroke 450ms var(--ease-out-quint),
+        opacity 450ms var(--ease-out-quint) !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+}
