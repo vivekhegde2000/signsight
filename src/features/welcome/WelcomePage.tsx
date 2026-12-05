@@ -4,14 +4,17 @@ import { PrinciplesSection } from './PrinciplesSection';
 import { StepsSection } from './StepsSection';
 import { WelcomeHero } from './WelcomeHero';
 
-/**
- * First screen while the app is being built (M0). From M1 the project list takes
- * over and this becomes the first-run introduction.
- */
-export function WelcomePage({ theme }: { theme: Theme }) {
+interface WelcomePageProps {
+  theme: Theme;
+  /** Start the flow: open the "start with a photo" dialog. */
+  onStart: () => void;
+}
+
+/** The introduction, shown on the home screen until the first board exists. */
+export function WelcomePage({ theme, onStart }: WelcomePageProps) {
   return (
     <>
-      <WelcomeHero theme={theme} />
+      <WelcomeHero theme={theme} onStart={onStart} />
       <StepsSection />
       <PrinciplesSection />
     </>

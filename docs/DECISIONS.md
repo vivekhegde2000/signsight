@@ -94,3 +94,24 @@ Short records of key decisions. Add new ones at the bottom; do not rewrite old o
 **Date:** 2026-12-05
 **Decision:** `vite preview` serves the `/*` headers from `netlify.toml`, and Playwright tests run against that build. Any console error, including a CSP violation, fails the test, and axe checks WCAG 2.1 AA in both themes.
 **Why:** CSP mistakes (an inline script, a data: font, a third-party request) otherwise surface only after deployment.
+
+### D-015 · Own photo worker instead of browser-image-compression
+
+**Date:** 2026-12-05
+**Decision:** Photos are decoded, oriented and scaled by our own small module (`src/features/photo`), using `createImageBitmap` and `OffscreenCanvas` in a Web Worker, with a main-thread fallback.
+**Why:** `browser-image-compression` loads its worker script from a CDN at run time, which the Content Security Policy blocks (`script-src 'self'`) and which would break offline use. The browser APIs do the same work in about 150 lines, with no dependency, and let us control quality (stepwise halving) and error reporting.
+**Consequences:** We own the code and its tests (pure sizing rules in Vitest; the real pipeline end to end in Playwright, including EXIF orientation and metadata removal). HEIC works only where the browser decodes it (Safari); elsewhere the user is told to use a JPG.
+
+### D-016 · Images are stored as bytes, not Blobs, and belong to one project
+
+**Date:** 2026-12-05
+**Decision:** The `blobs` table stores each image as an `ArrayBuffer` plus its MIME type. Every image belongs to exactly one project (`projectId`, indexed); "Duplicate" copies the images.
+**Why:** WebKit cannot store `Blob` objects in IndexedDB in private browsing (the write fails), and has a history of losing stored Blobs. Raw bytes are stored reliably by every browser, and our end-to-end tests on WebKit confirm it. One owner per image makes deletion simple and safe: no reference counting, no orphaned or shared files.
+**Consequences:** A stored image is read fully into memory to show it (1–3 MB for a photo), which is fine at our sizes. Duplicating a board doubles its storage. If large assets arrive later (video, print-resolution exports), revisit.
+
+### D-017 · React Router for navigation
+
+**Date:** 2026-12-05
+**Decision:** Use React Router (data router) with the workspace as a lazy route.
+**Why:** Boards need real URLs (reload, back button, bookmarks), and later milestones add steps inside a board. React Router is the standard, MIT-licensed choice, with route-level code splitting and error boundaries built in.
+**Consequences:** About 30 KB gzipped in the first load. Netlify's SPA fallback (already configured) serves the app for every path.

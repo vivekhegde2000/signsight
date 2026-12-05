@@ -1,13 +1,6 @@
-import { Camera, PenLine, Scan, Send, SunMoon, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-const STEPS = [
-  { key: 'photo', icon: Camera },
-  { key: 'place', icon: Scan },
-  { key: 'design', icon: PenLine },
-  { key: 'preview', icon: SunMoon },
-  { key: 'share', icon: Send },
-] as const satisfies readonly { key: string; icon: LucideIcon }[];
+import { FLOW_STEPS } from '@/features/flow/steps';
 
 /** The core flow, laid out along a measuring tape: the sign maker's own tool. */
 export function StepsSection() {
@@ -38,7 +31,7 @@ export function StepsSection() {
             className="absolute top-5 bottom-5 left-5 w-0.5 -translate-x-1/2 bg-line-strong/60 lg:hidden"
           />
           <ol className="relative grid gap-y-8 lg:grid-cols-5 lg:gap-x-8">
-            {STEPS.map(({ key, icon: Icon }, index) => (
+            {FLOW_STEPS.map(({ key, icon: Icon }, index) => (
               <li key={key} className="grid grid-cols-[2.5rem_1fr] gap-x-4 lg:block">
                 <span className="relative grid size-10 place-items-center rounded-full border-2 border-ink bg-canvas text-lg font-display text-ink">
                   {index + 1}

@@ -16,7 +16,18 @@ export default mergeConfig(
             environment: 'jsdom',
             setupFiles: ['./src/test/setup.ts'],
             include: ['src/**/*.test.{ts,tsx}'],
+            exclude: ['src/**/*.node.test.ts'],
             css: false,
+          },
+        },
+        {
+          // Storage tests need no DOM, so they run in plain Node (faster to start).
+          extends: true,
+          test: {
+            name: 'storage',
+            environment: 'node',
+            setupFiles: ['./src/test/setup.node.ts'],
+            include: ['src/**/*.node.test.ts'],
           },
         },
         {

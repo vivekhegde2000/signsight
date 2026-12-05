@@ -6,25 +6,24 @@
   "a11y": {
     "skipToContent": "Skip to main content",
     "opensInNewTab": "(opens in a new tab)",
-    "home": "SignSight home"
-  },
-  "header": {
-    "followBuild": "Follow the build",
-    "followBuildShort": "GitHub"
+    "home": "SignSight home",
+    "notifications": "Notification",
+    "loading": "Loading"
   },
   "theme": {
     "label": "Night",
     "description": "Switch the page and the preview between day and night"
   },
   "hero": {
-    "status": "Now building",
-    "statusMilestone": "Foundation",
+    "status": "Early preview",
+    "statusMilestone": "Photos and boards work today",
     "eyebrow": "For sign makers, shop owners and new homes",
     "titleLead": "See your board",
     "titleAccent": "before it’s built.",
     "lede": "Photograph the shopfront, gate or office wall. Mark where the board goes, design it in your own language, and see exactly how it will look by day and lit up at night — before anything is printed.",
-    "cta": "Follow the build on GitHub",
-    "note": "Free. No sign-up. Your photos never leave your phone."
+    "cta": "Start with a photo",
+    "note": "Free. No sign-up. Your photos never leave your phone.",
+    "secondary": "Follow the build"
   },
   "scene": {
     "title_day": "A small shop by day, with a new signboard marked out above the shutter.",
@@ -86,5 +85,113 @@
     "madeFor": "Made in India for the people who paint, print and put up its signs.",
     "privacy": "No accounts. No uploads. No tracking.",
     "version": "Version {{version}}"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "save": "Save",
+    "backHome": "Back to your boards"
+  },
+  "pageTitle": {
+    "home": "SignSight — See your signboard before you build it",
+    "boards": "Your boards · SignSight",
+    "board": "{{name}} · SignSight",
+    "notFound": "Page not found · SignSight"
+  },
+  "projects": {
+    "title": "Your boards",
+    "count_one": "{{count}} board on this device",
+    "count_other": "{{count}} boards on this device",
+    "new": "New board",
+    "defaultName": "Untitled board",
+    "defaultVariantName": "Option 1",
+    "copyName": "{{name}} (copy)",
+    "edited": "Edited {{when}}",
+    "menu": "More actions for {{name}}",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "renameDialog": {
+      "title": "Rename board",
+      "description": "Give it a name you will recognise, such as the shop or the customer.",
+      "label": "Board name",
+      "empty": "Enter a name for the board."
+    },
+    "deleteDialog": {
+      "title": "Delete “{{name}}”?",
+      "description": "The photo and all designs for this board will be removed from this device. This cannot be undone.",
+      "confirm": "Delete board"
+    },
+    "toast": {
+      "renamed": "Board renamed",
+      "duplicated": "Board duplicated",
+      "deleted": "Board deleted",
+      "created": "Photo added. Your board is saved on this device.",
+      "failed": "That did not work. Please try again.",
+      "storageFull": "This device is out of storage space. Delete boards you no longer need and try again."
+    },
+    "storageNote": "Boards are saved only on this device and in this browser."
+  },
+  "newBoard": {
+    "title": "Start with a photo",
+    "description": "Use a photo of the shopfront, gate or wall where the board will go.",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose a photo",
+    "drop": "or drop a photo here",
+    "dropActive": "Drop the photo to add it",
+    "formats": "JPG, PNG or WebP",
+    "tipsTitle": "For the best preview",
+    "tips": {
+      "front": "Stand straight in front of the wall",
+      "whole": "Fit the whole front in the frame",
+      "light": "Daylight works best"
+    },
+    "privacy": "Your photo stays on this device. It is never uploaded.",
+    "preparing": "Preparing your photo…",
+    "preparingHint": "Large photos take a few seconds.",
+    "errorTitle": "That photo could not be added"
+  },
+  "photoErrors": {
+    "unsupported-type": "This file type is not supported. Use a JPG, PNG or WebP photo.",
+    "empty-file": "This file is empty. Choose another photo.",
+    "file-too-large": "This file is too large. Choose a photo under 50 MB.",
+    "image-too-large": "This photo has too many pixels to open on this device. Choose a smaller one.",
+    "decode-failed": "This photo could not be opened. It may be damaged, or in a format this browser cannot read. Try a JPG.",
+    "encode-failed": "This device ran out of memory while preparing the photo. Close other apps and try again.",
+    "storage-full": "This device is out of storage space. Delete boards you no longer need and try again.",
+    "unknown": "Something went wrong while adding the photo. Please try again."
+  },
+  "workspace": {
+    "back": "All boards",
+    "nameLabel": "Board name",
+    "save": {
+      "saved": "Saved on this device",
+      "pending": "Saving…",
+      "saving": "Saving…",
+      "error": "Could not save. Your changes are kept and will be retried."
+    },
+    "stepsLabel": "Steps",
+    "stepDone": "Done",
+    "stepSoon": "Coming soon",
+    "photoAlt": "Your photo for {{name}}",
+    "photoInfo": "{{dimensions}} px · {{size}}",
+    "readyTitle": "Photo ready",
+    "readyBody": "Next you will mark where the board goes by dragging its four corners. That step is being built now.",
+    "loading": "Opening your board…",
+    "missingTitle": "This board is not on this device",
+    "missingBody": "It may have been deleted, or made in a different browser. Boards are saved only on the device where they were made.",
+    "errorTitle": "This board could not be opened",
+    "errorBody": "The saved data could not be read. Reload the page and try again."
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "body": "The link may be old or mistyped."
+  },
+  "appError": {
+    "title": "Something went wrong",
+    "body": "SignSight hit an unexpected problem. Your saved boards are safe on this device.",
+    "storageBody": "SignSight could not open its storage on this device. Private browsing modes can block it; try a normal window.",
+    "reload": "Reload"
   }
 }

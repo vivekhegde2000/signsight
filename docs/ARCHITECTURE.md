@@ -38,7 +38,8 @@ All dependencies must have a permissive licence (see [Conventions](CONVENTIONS.m
 | Fonts                  | Fontsource (Noto family, Baloo 2, Mukta, Poppins, Anton, Yatra One, Rozha One, etc.) | OFL / MIT        | 1                                    |
 | PWA                    | vite-plugin-pwa (Workbox)                                                            | MIT              | 1                                    |
 | Compare slider         | react-compare-slider                                                                 | MIT              | 1                                    |
-| Image compression      | browser-image-compression                                                            | MIT              | 1                                    |
+| Routing                | React Router (data router, lazy routes)                                              | MIT              | 1                                    |
+| Photo preparation      | Own Web Worker: `createImageBitmap` + `OffscreenCanvas` (D-015)                      | —                | 1                                    |
 | Colour                 | culori; node-vibrant                                                                 | MIT              | 1; 2                                 |
 | UI translations        | react-i18next                                                                        | MIT              | 1 (English only), 2 (more languages) |
 | PDF quotation          | pdf-lib                                                                              | MIT              | 2                                    |
@@ -57,6 +58,27 @@ All dependencies must have a permissive licence (see [Conventions](CONVENTIONS.m
 | **Output space** | Pixels                                     | Screen preview and export only. Never stored.    |
 
 Corners are always stored in order **top-left, top-right, bottom-right, bottom-left**.
+
+## Routes
+
+| Path                   | Screen                                                             |
+| ---------------------- | ------------------------------------------------------------------ |
+| `/`                    | Introduction until the first board exists, then the list of boards |
+| `/projects/:projectId` | Workspace for one board (lazy-loaded)                              |
+| anything else          | "Page not found"                                                   |
+
+Every route renders inside the app layout (skip link, header, main, footer, toasts). After a navigation, focus moves to `<main>` and scroll is restored. A screen that throws is replaced by an error message inside the layout.
+
+## Photo pipeline
+
+`src/features/photo` turns the user's file into what is stored (P1-01):
+
+1. **Validate** before decoding: type (JPG, PNG, WebP; HEIC where the browser can decode it), not empty, at most 50 MB.
+2. **Decode** with `createImageBitmap(file, { imageOrientation: 'from-image' })`, so the camera's EXIF orientation is applied and pixels are upright. Images above 120 MP are refused.
+3. **Scale** to at most 4096 px on the long edge (the compositor's texture cap), halving in steps for a clean result. Never enlarges.
+4. **Encode** as JPEG: the working photo (quality 0.9) and a 640 px thumbnail (0.82). Re-encoding drops all metadata, including GPS location.
+
+Steps 2–4 run in a module Web Worker (`OffscreenCanvas`); where that is missing, the same code runs on the main thread. Failures are reported as codes (`unsupported-type`, `decode-failed`, `storage-full`…) that the interface explains in plain language.
 
 ## Rendering pipeline
 
@@ -86,7 +108,8 @@ interface Project {
   id: string;
   schemaVersion: number;
   name: string;
-  photoId: string; // key in `blobs`
+  photoId: string; // key in `blobs`: the working photo
+  thumbnailId: string; // key in `blobs`: small preview for the project list
   boards: Board[]; // Phase 1: exactly one
   createdAt: number;
   updatedAt: number;
@@ -162,11 +185,13 @@ type MaterialId = 'flex' | 'acp-3d' | 'glow-box' | 'neon' | 'acrylic'; // Phase 
 | Table      | Key                      | Contents                                 |
 | ---------- | ------------------------ | ---------------------------------------- |
 | `projects` | `id` (index `updatedAt`) | `Project` records                        |
-| `blobs`    | `id`                     | Photos and uploaded logos as `Blob`      |
+| `blobs`    | `id` (index `projectId`) | Photos, thumbnails and uploaded logos    |
 | `settings` | `key`                    | Preferences (units, last material, etc.) |
 | `rateCard` | `materialId`             | Phase 2: prices per material             |
 
-- Auto-save is debounced (about 500 ms after the last change).
+- **Images are stored as raw bytes plus a MIME type, not as `Blob` objects** (D-016). Each image belongs to exactly one project (`projectId`): duplicating a project copies its images, deleting it deletes them, always in one transaction.
+- All reads and writes go through the repository in `src/db/projects.ts`. Screens read with Dexie live queries, so a change in another tab shows up without a reload.
+- Auto-save is debounced (about 500 ms after the last change), and flushed at once when the page is hidden or the workspace is left. Writes never overlap; a project deleted in another tab is never brought back by a late save.
 - `schemaVersion` plus Dexie version upgrades handle migrations. Every migration has a unit test.
 - Ask the browser for persistent storage (`navigator.storage.persist()`) so saved projects are not evicted.
 
@@ -181,8 +206,10 @@ signsight/
 ├─ src/
 │  ├─ app/                   # app shell, routing, providers
 │  ├─ features/
-│  │  ├─ projects/           # project list, create, rename, delete
-│  │  ├─ photo/              # upload, camera, compression
+│  │  ├─ projects/           # project list, create, rename, duplicate, delete
+│  │  ├─ photo/              # photo preparation: validate, decode, orient, scale (worker)
+│  │  ├─ workspace/          # one board's screen: name, steps, photo (grows with M2–M6)
+│  │  ├─ flow/               # the five steps of the core flow, shared by welcome and workspace
 │  │  ├─ placement/          # 4-corner editor, loupe
 │  │  ├─ designer/           # Konva editor, element panels, templates
 │  │  ├─ render/             # WebGL2 compositor, shaders, materials
@@ -190,15 +217,16 @@ signsight/
 │  │  ├─ export/             # image export, share (PDF in Phase 2)
 │  │  └─ welcome/            # welcome / first-run screen and its illustration
 │  ├─ lib/                   # pure TS: geometry, colour, units, theme rules — no React (lint-enforced)
-│  ├─ store/                 # Zustand stores (preferences today)
-│  ├─ db/                    # Dexie schema and migrations
+│  ├─ hooks/                 # shared React hooks
+│  ├─ store/                 # Zustand stores: preferences, project editor (auto-save), toasts
+│  ├─ db/                    # Dexie schema, migrations, projects repository, storage helpers
 │  ├─ i18n/                  # i18next setup, typed keys, locales/<lang>/*.json
 │  ├─ styles/                # Tailwind entry, design tokens, base styles
 │  ├─ test/                  # Vitest setup
 │  └─ components/
 │     ├─ ui/                 # shadcn/ui components (restyled to our tokens)
 │     └─ brand/              # logo and brand marks
-├─ scripts/                  # Node tooling: licence check, netlify header reader (with tests)
+├─ scripts/                  # Node tooling: licence check, netlify header reader (with tests), Vitest launcher
 ├─ tests/e2e/                # Playwright tests and fixture photos
 ├─ .github/                  # CI workflow, Dependabot, PR template
 └─ netlify.toml              # build, SPA fallback, security headers (also used by `vite preview`)
@@ -211,7 +239,8 @@ The interface has a **day** and a **night** theme, mirroring the product's own d
 ## Performance
 
 - Code-split per screen. Lazy-load fonts per script, pdf-lib (Phase 2) and AI (Phase 3).
-- Image decoding and compression run in a Web Worker.
+- Image decoding and scaling run in a Web Worker, with a main-thread fallback where `OffscreenCanvas` is missing.
+- The project list shows 640 px thumbnails, never the full photos.
 - Re-render the compositor only when inputs change (corners, design texture, mode), never on every frame.
 
 ## Testing

@@ -1,15 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-/** Collect console errors and CSP violations so any of them fails the test. */
-function trackPageErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  page.on('pageerror', (error) => errors.push(error.message));
-  return errors;
-}
+import {
+  expectNoAccessibilityViolations,
+  trackPageErrors,
+  waitForVisualsToSettle,
+} from './support';
 
 /**
  * Names of font families with at least one face actually downloaded and ready.
@@ -23,36 +18,6 @@ async function loadedFontFamilies(page: Page): Promise<string[]> {
       .filter((face) => face.status === 'loaded')
       .map((face) => face.family.replace(/["']/g, '')),
   );
-}
-
-/**
- * Wait until fonts are loaded and every finite animation or transition has
- * finished, so checks never read a half-way state (for example text colour and
- * background part-way through a theme change). Endless animations are ignored.
- */
-async function waitForVisualsToSettle(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    for (let pass = 0; pass < 10; pass += 1) {
-      const running = document.getAnimations().filter((animation) => {
-        const end = animation.effect?.getComputedTiming().endTime;
-        return animation.playState === 'running' && Number.isFinite(Number(end));
-      });
-      if (running.length === 0) return;
-      await Promise.allSettled(running.map((animation) => animation.finished));
-    }
-  });
-}
-
-async function expectNoAccessibilityViolations(page: Page): Promise<void> {
-  await waitForVisualsToSettle(page);
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
-    .analyze();
-  const summary = results.violations.map(
-    (v) => `${v.id} (${v.impact ?? 'n/a'}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-  );
-  expect(summary).toEqual([]);
 }
 
 test.describe('Welcome page', () => {
@@ -137,9 +102,11 @@ test.describe('Welcome page', () => {
 
   test('loads the Kannada and Devanagari fonts for the script samples', async ({ page }) => {
     await page.goto('/');
-    const families = await loadedFontFamilies(page);
-    expect(families).toContain('Anek Kannada Variable');
-    expect(families).toContain('Anek Devanagari Variable');
+    // The introduction appears once the (empty) list of boards has been read,
+    // and its script samples only then ask for their fonts.
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('See your board');
+    await expect.poll(() => loadedFontFamilies(page)).toContain('Anek Kannada Variable');
+    await expect.poll(() => loadedFontFamilies(page)).toContain('Anek Devanagari Variable');
   });
 
   test('serves the app shell for unknown paths (SPA fallback)', async ({ page }) => {

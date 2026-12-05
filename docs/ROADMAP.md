@@ -33,10 +33,10 @@ Each milestone ends with a working, deployed app. Feature IDs refer to [Product]
 
 ### M1 · Photo and projects (P1-01, P1-12)
 
-- [ ] Dexie schema: `projects`, `blobs`, `settings`
-- [ ] Home screen: project list, create, rename, duplicate, delete
-- [ ] Upload and camera capture; orientation fix; downscale in a worker
-- [ ] Debounced auto-save; request persistent storage
+- [x] Dexie schema: `projects`, `blobs`, `settings`
+- [x] Home screen: project list, create, rename, duplicate, delete
+- [x] Upload and camera capture; orientation fix; downscale in a worker
+- [x] Debounced auto-save; request persistent storage
 
 **Done when:** a user creates a project from a 12 MP phone photo, reloads the page, and it is still there.
 
