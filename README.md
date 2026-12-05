@@ -8,7 +8,7 @@ Built for **sign makers first**, and simple enough for anyone: shop owners, home
 
 ## Status
 
-🏗️ **Phase 0 — Foundation (M0).** Project skeleton, design language, CI and security headers are in place; the welcome page is live locally. Next: M1 (photo and projects). See the [Roadmap](docs/ROADMAP.md).
+🏗️ **Phase 0 — Foundation (M0).** Project skeleton, design language, CI and security headers are in place; the welcome page is live at **<https://boarddekho.netlify.app>**. Next: M1 (photo and projects). See the [Roadmap](docs/ROADMAP.md).
 
 ## Getting started
 
