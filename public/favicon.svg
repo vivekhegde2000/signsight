@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .board { fill: #c93d1c; }
+    .handle { fill: #fbf8f2; stroke: #1e1a15; }
+    @media (prefers-color-scheme: dark) {
+      .board { fill: #ffb83d; }
+      .handle { fill: #0e1020; stroke: #f2ecdf; }
+    }
+  </style>
+  <path class="board" d="M4.5 9.2 27.5 6v17.6L4.5 25.4Z"/>
+  <path d="M9 14.2 22.6 12.9M9 18.6l9.4-.7" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <g class="handle" stroke-width="1.6">
+    <circle cx="4.5" cy="9.2" r="2.6"/>
+    <circle cx="27.5" cy="6" r="2.6"/>
+    <circle cx="27.5" cy="23.6" r="2.6"/>
+    <circle cx="4.5" cy="25.4" r="2.6"/>
+  </g>
+</svg>

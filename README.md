@@ -8,18 +8,41 @@ Built for **sign makers first**, and simple enough for anyone: shop owners, home
 
 ## Status
 
-📐 **Planning.** No application code yet. Start with the [Roadmap](docs/ROADMAP.md).
+🏗️ **Phase 0 — Foundation (M0).** Project skeleton, design language, CI and security headers are in place; the welcome page is live locally. Next: M1 (photo and projects). See the [Roadmap](docs/ROADMAP.md).
+
+## Getting started
+
+Requires **Node 24 LTS** (see `.nvmrc`; Node `^22.22.2` also works).
+
+```sh
+npm ci              # install exact versions from the lockfile
+npm run dev         # http://localhost:5173
+```
+
+| Command             | What it does                                           |
+| ------------------- | ------------------------------------------------------ |
+| `npm run dev`       | Start the dev server with hot reload                   |
+| `npm run build`     | Production build into `dist/`                          |
+| `npm run preview`   | Serve `dist/` with the production security headers     |
+| `npm run lint`      | ESLint (zero warnings allowed)                         |
+| `npm run typecheck` | TypeScript project check                               |
+| `npm run format`    | Prettier (write); `format:check` only checks           |
+| `npm test`          | Unit and component tests (Vitest)                      |
+| `npm run test:e2e`  | Playwright tests (first run: `npx playwright install`) |
+| `npm run licences`  | Check every dependency's licence against the allowlist |
+| `npm run check`     | Everything CI runs, except end-to-end tests            |
 
 ## Documentation
 
-| Document | What it covers |
-|---|---|
-| [Product](docs/PRODUCT.md) | Who it is for, features by phase, what we will not build |
+| Document                             | What it covers                                               |
+| ------------------------------------ | ------------------------------------------------------------ |
+| [Product](docs/PRODUCT.md)           | Who it is for, features by phase, what we will not build     |
 | [Architecture](docs/ARCHITECTURE.md) | Tech stack, rendering pipeline, data model, folder structure |
-| [Roadmap](docs/ROADMAP.md) | Milestones, tasks and "done when" criteria |
-| [Deployment](docs/DEPLOYMENT.md) | Netlify, CI, environments, security headers |
-| [Conventions](docs/CONVENTIONS.md) | Code style, git workflow, dependency and licence rules |
-| [Decisions](docs/DECISIONS.md) | Key decisions and the reasons behind them |
+| [Roadmap](docs/ROADMAP.md)           | Milestones, tasks and "done when" criteria                   |
+| [Deployment](docs/DEPLOYMENT.md)     | Netlify, CI, environments, security headers                  |
+| [Conventions](docs/CONVENTIONS.md)   | Code style, git workflow, dependency and licence rules       |
+| [Design](docs/DESIGN.md)             | Visual identity, colour and type tokens, accessibility rules |
+| [Decisions](docs/DECISIONS.md)       | Key decisions and the reasons behind them                    |
 
 ## Principles
 
@@ -31,7 +54,7 @@ Built for **sign makers first**, and simple enough for anyone: shop owners, home
 
 ## Tech at a glance
 
-React · TypeScript · Vite · Tailwind CSS · shadcn/ui · Konva · WebGL2 · Zustand · Dexie (IndexedDB) · PWA · Netlify
+React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · shadcn/ui · Konva · WebGL2 · Zustand · Dexie (IndexedDB) · PWA · Netlify
 
 ## License
 

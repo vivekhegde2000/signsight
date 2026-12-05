@@ -6,11 +6,11 @@ SignSight is a static site. Netlify builds and hosts it; GitHub Actions runs the
 
 ## Environments
 
-| Environment | Trigger | URL |
-|---|---|---|
-| Local | `npm run dev` | `http://localhost:5173` |
-| PR preview | Every pull request | `deploy-preview-<n>--signsight.netlify.app` |
-| Production | Merge to `main` | `signsight.netlify.app` (custom domain later) |
+| Environment | Trigger            | URL                                           |
+| ----------- | ------------------ | --------------------------------------------- |
+| Local       | `npm run dev`      | `http://localhost:5173`                       |
+| PR preview  | Every pull request | `deploy-preview-<n>--signsight.netlify.app`   |
+| Production  | Merge to `main`    | `signsight.netlify.app` (custom domain later) |
 
 ## Pipeline
 
@@ -23,59 +23,55 @@ feature branch ──► Pull request ──┬─► GitHub Actions: lint · ty
 - Netlify builds through its GitHub integration (no deploy tokens in Actions).
 - `main` is protected: pull request required, CI must pass.
 
-## One-time Netlify setup
+## One-time setup (repository owner)
+
+These steps need account access, so they are done by hand once.
+
+**Netlify**
 
 1. Netlify → **Add new site → Import an existing project → GitHub** → `vivekhegde2000/signsight`.
-2. Build command `npm run build`, publish directory `dist` (also set in `netlify.toml`).
+2. Build settings come from `netlify.toml` (build `npm run build`, publish `dist`, Node 24). Leave the UI fields empty.
 3. Enable **Deploy Previews** for pull requests.
 4. Site name: `signsight` (if taken, choose another and update this document).
 
-## `netlify.toml` (planned)
+**GitHub**
 
-```toml
-[build]
-  command = "npm run build"
-  publish = "dist"
+1. **Settings → Branches → Add rule** for `main`: require a pull request, require status checks `Lint, types, tests, licences, build` and `End-to-end (Playwright)`, require branches to be up to date.
+2. **Settings → General → Pull Requests**: allow squash merging only.
+3. **Settings → Code security**: enable Dependabot alerts and security updates (`.github/dependabot.yml` handles version updates).
 
-[build.environment]
-  NODE_VERSION = "24"
+## `netlify.toml`
 
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+The file in the repository root is the single source of truth. It sets:
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; img-src 'self' blob: data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'"
-
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-```
+| Area     | Setting                                                                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Build    | `npm run build` → `dist`, Node 24                                                                                                                                                                      |
+| Routing  | SPA fallback: every path serves `index.html`                                                                                                                                                           |
+| Security | Strict CSP (`script-src 'self'`, `connect-src 'self'`, `font-src 'self'`, no framing, no plugins), HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy, Permissions-Policy (camera for this site only) |
+| Caching  | `/assets/*` is content-hashed and cached for a year (`immutable`)                                                                                                                                      |
 
 `style-src 'unsafe-inline'` is needed because Konva and Radix set inline styles.
 
+**The same headers run locally.** `vite preview` reads the `/*` headers from `netlify.toml` (`scripts/netlify-headers.mjs`), so the Playwright tests run under the production CSP. A unit test (`scripts/netlify-headers.test.mjs`) also guards the key directives, so loosening the CSP has to be a deliberate change.
+
 ## CI workflow (`.github/workflows/ci.yml`)
 
-Runs on every pull request and on push to `main`:
+Runs on every pull request and on push to `main`. A newer push cancels the older run.
 
-| Step | Command |
-|---|---|
-| Install | `npm ci` |
-| Lint | `npm run lint` |
-| Type check | `npm run typecheck` |
-| Unit tests | `npm test` |
-| Build | `npm run build` |
-| Licence check | Fails if any dependency is outside the allowlist in [Conventions](CONVENTIONS.md#dependencies-and-licences) |
-| End-to-end | `npx playwright test` (pull requests only) |
+| Job      | Step          | Command / rule                                                                                                             |
+| -------- | ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `verify` | Install       | `npm ci`                                                                                                                   |
+|          | Lint          | `npm run lint` (zero warnings)                                                                                             |
+|          | Type check    | `npm run typecheck`                                                                                                        |
+|          | Formatting    | `npm run format:check`                                                                                                     |
+|          | Unit tests    | `npm run test:coverage`                                                                                                    |
+|          | Licence check | `npm run licences`: see [Conventions](CONVENTIONS.md#dependencies-and-licences)                                            |
+|          | Build         | `npm run build`                                                                                                            |
+|          | Size budget   | Fails if all JavaScript together exceeds 300 KB gzipped (fonts excluded)                                                   |
+| `e2e`    | End-to-end    | `npm run test:e2e` on desktop Chromium, mobile Chromium and mobile WebKit (pull requests only); report uploaded on failure |
 
-Node version comes from `.nvmrc` (Node 24 LTS).
+Node version comes from `.nvmrc` (Node 24 LTS). `package.json` `engines` requires Node `^22.22.2 || >=24.15.0`, the minimum the toolchain supports.
 
 ## Releases and rollback
 

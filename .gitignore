@@ -1,0 +1,38 @@
+# Dependencies and caches
+node_modules/
+.cache/
+.eslintcache
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Netlify
+.netlify/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Local Claude settings
+.claude/settings.local.json

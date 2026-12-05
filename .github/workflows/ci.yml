@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same branch or PR cancels the run in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  NPM_CONFIG_FUND: false
+  NPM_CONFIG_AUDIT: false
+
+jobs:
+  verify:
+    name: Lint, types, tests, licences, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Unit tests
+        run: npm run test:coverage
+
+      - name: Licence check
+        run: npm run licences
+
+      - name: Build
+        run: npm run build
+
+      # Counts every JS chunk, lazy ones included, so it is stricter than the
+      # "initial load" target in PRODUCT.md. Revisit when code splitting arrives.
+      - name: JavaScript size budget (300 KB gzipped, fonts excluded)
+        run: |
+          total=0
+          for f in dist/assets/*.js; do
+            size=$(gzip -9 -c "$f" | wc -c)
+            total=$((total + size))
+          done
+          echo "Total JavaScript: $((total / 1024)) KB gzipped"
+          if [ "$total" -gt 307200 ]; then
+            echo "::error::JavaScript bundle is $((total / 1024)) KB gzipped; the budget is 300 KB (docs/PRODUCT.md#quality-targets)."
+            exit 1
+          fi
+
+  e2e:
+    name: End-to-end (Playwright)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium webkit
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

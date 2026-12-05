@@ -23,36 +23,38 @@ SignSight is a **static, client-only web app**. There is no backend. All image p
 
 All dependencies must have a permissive licence (see [Conventions](CONVENTIONS.md#dependencies-and-licences)).
 
-| Area | Choice | Licence | Phase |
-|---|---|---|---|
-| Language | TypeScript (strict) | Apache-2.0 | 1 |
-| Framework / build | React, Vite | MIT | 1 |
-| Styling / UI | Tailwind CSS, shadcn/ui (Radix) | MIT | 1 |
-| Icons | Lucide | ISC | 1 |
-| Board designer | Konva, react-konva | MIT | 1 |
-| Perspective compositor | WebGL2 + own shaders | — | 1 |
-| Geometry | Own homography module (`src/lib/geometry`) | — | 1 |
-| State | Zustand, zundo (undo/redo) | MIT | 1 |
-| Storage | Dexie (IndexedDB) | Apache-2.0 | 1 |
-| Fonts | Fontsource (Noto family, Baloo 2, Mukta, Poppins, Anton, Yatra One, Rozha One, etc.) | OFL / MIT | 1 |
-| PWA | vite-plugin-pwa (Workbox) | MIT | 1 |
-| Compare slider | react-compare-slider | MIT | 1 |
-| Image compression | browser-image-compression | MIT | 1 |
-| Colour | culori; node-vibrant | MIT | 1; 2 |
-| UI translations | react-i18next | MIT | 1 (English only), 2 (more languages) |
-| PDF quotation | pdf-lib | MIT | 2 |
-| Share links | lz-string | MIT | 2 |
-| In-browser AI | Transformers.js, ONNX Runtime Web | Apache-2.0 / MIT | 3 |
-| Testing | Vitest, Testing Library, Playwright | MIT / Apache-2.0 | 1 |
-| Lint / format | ESLint, Prettier | MIT | 1 |
+| Area                   | Choice                                                                               | Licence          | Phase                                |
+| ---------------------- | ------------------------------------------------------------------------------------ | ---------------- | ------------------------------------ |
+| Language               | TypeScript 6.0 (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`)    | Apache-2.0       | 1                                    |
+| Framework / build      | React 19, Vite 8                                                                     | MIT              | 1                                    |
+| UI typeface            | Anek Latin / Kannada / Devanagari, via Fontsource (see [Design](DESIGN.md))          | OFL-1.1          | 0                                    |
+| Styling / UI           | Tailwind CSS, shadcn/ui (Radix)                                                      | MIT              | 1                                    |
+| Icons                  | Lucide                                                                               | ISC              | 1                                    |
+| Board designer         | Konva, react-konva                                                                   | MIT              | 1                                    |
+| Perspective compositor | WebGL2 + own shaders                                                                 | —                | 1                                    |
+| Geometry               | Own homography module (`src/lib/geometry`)                                           | —                | 1                                    |
+| State                  | Zustand, zundo (undo/redo)                                                           | MIT              | 1                                    |
+| Storage                | Dexie (IndexedDB)                                                                    | Apache-2.0       | 1                                    |
+| Fonts                  | Fontsource (Noto family, Baloo 2, Mukta, Poppins, Anton, Yatra One, Rozha One, etc.) | OFL / MIT        | 1                                    |
+| PWA                    | vite-plugin-pwa (Workbox)                                                            | MIT              | 1                                    |
+| Compare slider         | react-compare-slider                                                                 | MIT              | 1                                    |
+| Image compression      | browser-image-compression                                                            | MIT              | 1                                    |
+| Colour                 | culori; node-vibrant                                                                 | MIT              | 1; 2                                 |
+| UI translations        | react-i18next                                                                        | MIT              | 1 (English only), 2 (more languages) |
+| PDF quotation          | pdf-lib                                                                              | MIT              | 2                                    |
+| Share links            | lz-string                                                                            | MIT              | 2                                    |
+| In-browser AI          | Transformers.js, ONNX Runtime Web                                                    | Apache-2.0 / MIT | 3                                    |
+| Testing                | Vitest, Testing Library, Playwright                                                  | MIT / Apache-2.0 | 1                                    |
+| Lint / format          | ESLint 10 (typescript-eslint, react-hooks, jsx-a11y-x, i18next), Prettier            | MIT / ISC        | 1                                    |
+| Accessibility testing  | axe-core via @axe-core/playwright (dev only)                                         | MPL-2.0          | 0                                    |
 
 ## Coordinate systems
 
-| Space | Range | Used for |
-|---|---|---|
-| **Photo space** | `x, y` in `0..1` (normalised) | Board corners. Independent of photo resolution. |
+| Space            | Range                                      | Used for                                         |
+| ---------------- | ------------------------------------------ | ------------------------------------------------ |
+| **Photo space**  | `x, y` in `0..1` (normalised)              | Board corners. Independent of photo resolution.  |
 | **Design space** | Width `1000` units, height `1000 / aspect` | All design elements. Independent of output size. |
-| **Output space** | Pixels | Screen preview and export only. Never stored. |
+| **Output space** | Pixels                                     | Screen preview and export only. Never stored.    |
 
 Corners are always stored in order **top-left, top-right, bottom-right, bottom-left**.
 
@@ -77,15 +79,15 @@ The design is edited **flat** (front-on) in Konva. The compositor places it on t
 ## Data model
 
 ```ts
-type Point = { x: number; y: number };                // photo space, 0..1
-type Quad = [Point, Point, Point, Point];             // TL, TR, BR, BL
+type Point = { x: number; y: number }; // photo space, 0..1
+type Quad = [Point, Point, Point, Point]; // TL, TR, BR, BL
 
 interface Project {
   id: string;
   schemaVersion: number;
   name: string;
-  photoId: string;                                    // key in `blobs`
-  boards: Board[];                                    // Phase 1: exactly one
+  photoId: string; // key in `blobs`
+  boards: Board[]; // Phase 1: exactly one
   createdAt: number;
   updatedAt: number;
 }
@@ -94,47 +96,61 @@ interface Board {
   id: string;
   corners: Quad;
   realSize?: { width: number; height: number; unit: 'ft' | 'in' | 'cm' | 'mm' };
-  variants: Design[];                                 // 1..3
+  variants: Design[]; // 1..3
   activeVariant: number;
 }
 
 interface Design {
   id: string;
   name: string;
-  aspect: number;                                     // width / height
+  aspect: number; // width / height
   material: MaterialId;
   background: Fill;
-  elements: DesignElement[];                          // design space units
+  elements: DesignElement[]; // design space units
 }
 
 type DesignElement = TextElement | ImageElement | ShapeElement;
 
 interface BaseElement {
   id: string;
-  x: number; y: number; width: number; height: number;
-  rotation: number; opacity: number;
-  glows?: boolean;                                    // part of the night glow mask
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  opacity: number;
+  glows?: boolean; // part of the night glow mask
 }
 
 interface TextElement extends BaseElement {
   type: 'text';
   text: string;
-  fontFamily: string; fontWeight: number; fontSize: number;
+  fontFamily: string;
+  fontWeight: number;
+  fontSize: number;
   fill: Fill;
   stroke?: { color: string; width: number };
   shadow?: { color: string; blur: number; dx: number; dy: number };
   align: 'left' | 'center' | 'right';
-  letterSpacing: number; lineHeight: number;
+  letterSpacing: number;
+  lineHeight: number;
 }
 
-interface ImageElement extends BaseElement { type: 'image'; blobId: string }
-interface ShapeElement extends BaseElement { type: 'rect' | 'ellipse' | 'line'; fill: Fill; cornerRadius?: number }
+interface ImageElement extends BaseElement {
+  type: 'image';
+  blobId: string;
+}
+interface ShapeElement extends BaseElement {
+  type: 'rect' | 'ellipse' | 'line';
+  fill: Fill;
+  cornerRadius?: number;
+}
 
 type Fill =
   | { type: 'solid'; color: string }
   | { type: 'linear'; angle: number; stops: { offset: number; color: string }[] };
 
-type MaterialId = 'flex' | 'acp-3d' | 'glow-box' | 'neon' | 'acrylic';   // Phase 2 adds more
+type MaterialId = 'flex' | 'acp-3d' | 'glow-box' | 'neon' | 'acrylic'; // Phase 2 adds more
 ```
 
 **Materials** are data, not code branches: each defines its surface finish, letter depth, edge shadow strength and which layers glow at night.
@@ -143,12 +159,12 @@ type MaterialId = 'flex' | 'acp-3d' | 'glow-box' | 'neon' | 'acrylic';   // Phas
 
 ## Storage (Dexie / IndexedDB)
 
-| Table | Key | Contents |
-|---|---|---|
-| `projects` | `id` (index `updatedAt`) | `Project` records |
-| `blobs` | `id` | Photos and uploaded logos as `Blob` |
-| `settings` | `key` | Preferences (units, last material, etc.) |
-| `rateCard` | `materialId` | Phase 2: prices per material |
+| Table      | Key                      | Contents                                 |
+| ---------- | ------------------------ | ---------------------------------------- |
+| `projects` | `id` (index `updatedAt`) | `Project` records                        |
+| `blobs`    | `id`                     | Photos and uploaded logos as `Blob`      |
+| `settings` | `key`                    | Preferences (units, last material, etc.) |
+| `rateCard` | `materialId`             | Phase 2: prices per material             |
 
 - Auto-save is debounced (about 500 ms after the last change).
 - `schemaVersion` plus Dexie version upgrades handle migrations. Every migration has a unit test.
@@ -171,16 +187,26 @@ signsight/
 │  │  ├─ designer/           # Konva editor, element panels, templates
 │  │  ├─ render/             # WebGL2 compositor, shaders, materials
 │  │  ├─ compare/            # before/after, variants side by side
-│  │  └─ export/             # image export, share (PDF in Phase 2)
-│  ├─ lib/                   # pure TS: geometry, colour, units — no React
-│  ├─ store/                 # Zustand stores
+│  │  ├─ export/             # image export, share (PDF in Phase 2)
+│  │  └─ welcome/            # welcome / first-run screen and its illustration
+│  ├─ lib/                   # pure TS: geometry, colour, units, theme rules — no React (lint-enforced)
+│  ├─ store/                 # Zustand stores (preferences today)
 │  ├─ db/                    # Dexie schema and migrations
-│  ├─ i18n/                  # translation files
-│  └─ components/ui/         # shadcn/ui components
+│  ├─ i18n/                  # i18next setup, typed keys, locales/<lang>/*.json
+│  ├─ styles/                # Tailwind entry, design tokens, base styles
+│  ├─ test/                  # Vitest setup
+│  └─ components/
+│     ├─ ui/                 # shadcn/ui components (restyled to our tokens)
+│     └─ brand/              # logo and brand marks
+├─ scripts/                  # Node tooling: licence check, netlify header reader (with tests)
 ├─ tests/e2e/                # Playwright tests and fixture photos
-├─ .github/workflows/        # CI
-└─ netlify.toml
+├─ .github/                  # CI workflow, Dependabot, PR template
+└─ netlify.toml              # build, SPA fallback, security headers (also used by `vite preview`)
 ```
+
+### Theme
+
+The interface has a **day** and a **night** theme, mirroring the product's own day/night preview. The choice is stored in `localStorage` (Zustand `persist`) rather than IndexedDB, because it must be read synchronously before the first paint. Until the user chooses, the theme follows `prefers-color-scheme`. Tokens are CSS variables switched by `<html data-theme>`; see [Design](DESIGN.md).
 
 ## Performance
 
@@ -190,12 +216,12 @@ signsight/
 
 ## Testing
 
-| Level | Tool | Covers |
-|---|---|---|
-| Unit | Vitest | Homography, unit conversion, colour, aspect estimation, DB migrations |
-| Component | Vitest + Testing Library | Designer panels, placement controls |
-| End-to-end | Playwright (Chromium + WebKit, mobile viewport) | Upload → place → design → preview → export |
-| Visual | Playwright screenshot comparison | Compositor output for a fixed fixture photo and design, day and night |
+| Level      | Tool                                            | Covers                                                                |
+| ---------- | ----------------------------------------------- | --------------------------------------------------------------------- |
+| Unit       | Vitest                                          | Homography, unit conversion, colour, aspect estimation, DB migrations |
+| Component  | Vitest + Testing Library                        | Designer panels, placement controls                                   |
+| End-to-end | Playwright (Chromium + WebKit, mobile viewport) | Upload → place → design → preview → export                            |
+| Visual     | Playwright screenshot comparison                | Compositor output for a fixed fixture photo and design, day and night |
 
 ## Phase 3: in-browser AI
 
