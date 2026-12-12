@@ -21,7 +21,7 @@ describe('Board workspace', () => {
     expect(document.title).toBe('Sri Ganesh Stores · SignSight');
   });
 
-  it('shows the five steps, with the photo done and the rest coming soon', async () => {
+  it('shows the five steps: photo done, placement now, the rest coming soon', async () => {
     const project = await seedProject('Steps');
     renderApp(`/projects/${project.id}`);
 
@@ -31,13 +31,13 @@ describe('Board workspace', () => {
 
     expect(steps.map((step) => step.textContent)).toEqual([
       'PhotoDone',
-      '2PlaceComing soon',
+      '2PlaceNow',
       '3DesignComing soon',
       '4PreviewComing soon',
       '5ShareComing soon',
     ]);
-    expect(steps[0]).toHaveAttribute('aria-current', 'step');
-    expect(steps[1]).not.toHaveAttribute('aria-current');
+    expect(steps[1]).toHaveAttribute('aria-current', 'step');
+    expect(steps.filter((step) => step.hasAttribute('aria-current'))).toHaveLength(1);
   });
 
   it('saves a new name automatically, shortly after typing stops', async () => {

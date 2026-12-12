@@ -68,9 +68,20 @@ The e2e suite runs axe (WCAG 2.1 AA) in both themes, so a regression fails CI.
 - **Dialogs** are bottom sheets on phones (with a grab handle, thumb-reachable buttons) and centred cards from `sm` up. Closing one returns focus to whatever opened it. A confirmation for something that cannot be undone puts focus on **Cancel** first.
 - **Board cards** are taped-photo frames: the thumbnail, the name, "Edited …", and a ⋯ menu. The whole card is the link; the menu sits above it.
 - **Start with a photo** offers the camera first on touch devices and the file picker first elsewhere; the drop zone is an extra for mouse users. The privacy promise is repeated at the moment the photo is chosen.
-- **Workspace**: the board name is edited in place and saved automatically; a quiet "Saved on this device" indicator is always visible. The step rail shows all five steps so the user sees what is coming; steps not built yet are marked "Coming soon".
+- **Workspace**: the board name is edited in place and saved automatically; a quiet "Saved on this device" indicator is always visible. The step rail shows all five steps so the user sees what is coming: finished steps are peacock with a tick ("Done"), the current one is painted in the accent with a marigold ring ("Now", `aria-current="step"`), and steps not built yet are outlined ("Coming soon").
 - **Toasts** confirm actions briefly at the bottom of the screen. Only errors interrupt screen readers.
 - **Status screens** (page not found, board not on this device, something went wrong) say what happened in plain words and always offer a way forward.
+
+## Placement (M2)
+
+The photo sits in the same taped frame as the board cards; the tools sit beside it on desktop and below it on phones.
+
+- **Marking colours** are fixed, not themed, because they sit on top of a photo that can be any colour: a marigold line (`--mark-line`) on a dark halo, with the photo outside the board dimmed by a warm shade (`--mark-shade`). Handles are cream discs with an ink ring and a marigold centre. Night mode uses the sodium-lamp orange. The palette lives on `.placement` in `src/styles/index.css`.
+- **Handles** look 22 px but have a 48 px hit area; the one being dragged grows and fills with marigold. The outline is a dashed line that marches, and stands still under reduced motion.
+- **Loupe:** a 96–152 px circle (scaled to the photo) showing the photo at 3× with the outline and an open crosshair, so the exact point is not hidden under the cross. It appears on the side away from the corner, never under the finger.
+- **Size tag:** an ink pill above the top edge (below it if there is no room) labels the outline with the real size once one is typed.
+- **Real size form:** width × height fields with the unit as a suffix, and a segmented unit control. Errors appear only once focus leaves the form, never while typing. Below, a "workshop drawing" of the board (accent panel, marigold inset, dimension lines) states where the shape comes from, its ratio ("about 3.8 : 1" when estimated) and its area.
+- **Reset** stays focusable when there is nothing to reset (`aria-disabled`), so keyboard focus is never lost.
 
 ## Motion
 

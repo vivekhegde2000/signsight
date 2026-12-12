@@ -1,8 +1,9 @@
 import { db as defaultDb, type SignSightDatabase } from './db';
+import { SETTING_KEYS } from './settings';
 
 export type PersistenceResult = 'granted' | 'denied' | 'unsupported';
 
-const PERSISTENCE_SETTING_KEY = 'storage.persistence';
+const PERSISTENCE_SETTING_KEY = SETTING_KEYS.storagePersistence;
 
 /**
  * The part of `navigator.storage` used here. Every member is optional: older

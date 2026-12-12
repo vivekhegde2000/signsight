@@ -1,15 +1,14 @@
-import { ArrowLeft, CircleCheck, ImageOff, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, ImageOff, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 
-import { BlobImage } from '@/components/BlobImage';
 import { StatusScreen } from '@/components/StatusScreen';
 import { Button } from '@/components/ui/button';
-import { useBlobRecord } from '@/hooks/useBlobRecord';
+import { PlacementStep } from '@/features/placement/PlacementStep';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { formatDimensions, formatFileSize } from '@/lib/format';
-import type { Project } from '@/lib/project/model';
+import type { Board, Project } from '@/lib/project/model';
+import { updateBoard } from '@/lib/project/placement';
 import { useProjectEditor, type SaveStatus } from '@/store/projectEditor';
 
 import { BoardNameField } from './BoardNameField';
@@ -74,7 +73,7 @@ export function ProjectPage() {
     );
   }
 
-  if (loadStatus === 'error') {
+  if (loadStatus === 'error' || current?.boards.length === 0) {
     return (
       <StatusScreen
         icon={TriangleAlert}
@@ -105,6 +104,9 @@ export function ProjectPage() {
       onRename={(name) => {
         update((editing) => ({ ...editing, name }));
       }}
+      onChangeBoard={(boardId, change) => {
+        update((editing) => updateBoard(editing, boardId, change));
+      }}
     />
   );
 }
@@ -113,11 +115,14 @@ interface WorkspaceProps {
   project: Project;
   saveStatus: SaveStatus;
   onRename: (name: string) => void;
+  onChangeBoard: (boardId: string, change: (board: Board) => Board) => void;
 }
 
-function Workspace({ project, saveStatus, onRename }: WorkspaceProps) {
-  const { t, i18n } = useTranslation();
-  const photo = useBlobRecord(project.photoId);
+function Workspace({ project, saveStatus, onRename, onChangeBoard }: WorkspaceProps) {
+  const { t } = useTranslation();
+  // Phase 1 has exactly one board per photo (P2-06 adds more); the page
+  // shows an error screen for a project without one.
+  const [board] = project.boards;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-5 pt-2 pb-20 sm:px-8">
@@ -142,41 +147,16 @@ function Workspace({ project, saveStatus, onRename }: WorkspaceProps) {
         <StepRail />
       </div>
 
-      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
-        <figure>
-          <div className="relative rounded-[var(--radius-card)] border border-line bg-surface p-2.5 shadow-card sm:p-3">
-            <div className="grid min-h-56 place-items-center overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] bg-surface-sunk">
-              <BlobImage
-                record={photo}
-                alt={t('workspace.photoAlt', { name: project.name })}
-                className="h-auto max-h-[74dvh] w-auto max-w-full"
-              />
-            </div>
-            <span
-              aria-hidden="true"
-              className="absolute -top-3 left-10 h-6 w-20 -rotate-6 rounded-sm bg-marigold/70 mix-blend-multiply night:bg-marigold/40 night:mix-blend-normal"
-            />
-          </div>
-          {photo && (
-            <figcaption className="mt-4 text-sm text-ink-muted">
-              {t('workspace.photoInfo', {
-                dimensions: formatDimensions(photo.width, photo.height, i18n.language),
-                size: formatFileSize(photo.bytes.byteLength, i18n.language),
-              })}
-            </figcaption>
-          )}
-        </figure>
-
-        <aside className="rounded-[var(--radius-card)] border border-line bg-surface-sunk/60 p-6">
-          <h2 className="flex items-center gap-2.5 text-xl font-bold [font-stretch:92%]">
-            <CircleCheck aria-hidden="true" className="size-6 shrink-0 text-peacock" />
-            {t('workspace.readyTitle')}
-          </h2>
-          <p className="mt-3 leading-relaxed text-pretty text-ink-muted">
-            {t('workspace.readyBody')}
-          </p>
-        </aside>
-      </div>
+      {board && (
+        <PlacementStep
+          projectName={project.name}
+          photoId={project.photoId}
+          board={board}
+          onChangeBoard={(change) => {
+            onChangeBoard(board.id, change);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 {
   "name": "signsight",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "See your signboard before you build it. Realistic day and night signboard previews on your own photo, entirely on-device.",
   "type": "module",

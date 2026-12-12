@@ -4,7 +4,8 @@ import type { BlobRecord } from '@/db/db';
 import { cn } from '@/lib/cn';
 
 interface BlobImageProps extends Omit<ComponentProps<'img'>, 'src' | 'width' | 'height'> {
-  record: BlobRecord | undefined;
+  /** The stored image; `undefined` while loading, `null` when it is missing. */
+  record: BlobRecord | null | undefined;
   alt: string;
 }
 

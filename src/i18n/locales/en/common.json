@@ -16,7 +16,7 @@
   },
   "hero": {
     "status": "Early preview",
-    "statusMilestone": "Photos and boards work today",
+    "statusMilestone": "Photo and placement work today",
     "eyebrow": "For sign makers, shop owners and new homes",
     "titleLead": "See your board",
     "titleAccent": "before it’s built.",
@@ -172,17 +172,76 @@
       "error": "Could not save. Your changes are kept and will be retried."
     },
     "stepsLabel": "Steps",
-    "stepDone": "Done",
-    "stepSoon": "Coming soon",
+    "step": {
+      "done": "Done",
+      "current": "Now",
+      "soon": "Coming soon"
+    },
     "photoAlt": "Your photo for {{name}}",
     "photoInfo": "{{dimensions}} px · {{size}}",
-    "readyTitle": "Photo ready",
-    "readyBody": "Next you will mark where the board goes by dragging its four corners. That step is being built now.",
     "loading": "Opening your board…",
     "missingTitle": "This board is not on this device",
     "missingBody": "It may have been deleted, or made in a different browser. Boards are saved only on the device where they were made.",
     "errorTitle": "This board could not be opened",
     "errorBody": "The saved data could not be read. Reload the page and try again."
+  },
+  "placement": {
+    "kicker": "Step 2 of 5",
+    "title": "Mark where the board goes",
+    "body": "Drag the four corners onto the corners of the old board, or onto the wall where the new one will go.",
+    "tips": {
+      "loupe": "While you drag, a magnifier shows the corner up close.",
+      "move": "Drag inside the outline to move the whole board.",
+      "keys": "Or select a corner and use the arrow keys. Hold Shift for bigger steps."
+    },
+    "cornersLabel": "Board corners",
+    "corners": {
+      "topLeft": "Top-left corner",
+      "topRight": "Top-right corner",
+      "bottomRight": "Bottom-right corner",
+      "bottomLeft": "Bottom-left corner"
+    },
+    "cornerHelp": "Drag to move this corner. With a keyboard, use the arrow keys, and hold Shift for bigger steps. Press Escape to cancel a drag.",
+    "position": "{{corner}}: {{x}}% from the left, {{y}}% from the top",
+    "reset": "Reset corners",
+    "resetDone": "The corners are back at the starting position.",
+    "loading": "Loading the photo…",
+    "photoMissingTitle": "The photo for this board is missing",
+    "photoMissingBody": "The browser may have removed it to free up space. Start a new board with the photo to continue.",
+    "next": "Next: add the name, phone and logo. Coming soon."
+  },
+  "boardSize": {
+    "title": "Real size",
+    "optional": "Optional",
+    "body": "Enter the board’s size to get its exact shape. Leave it empty and the shape comes from the corners you marked.",
+    "width": "Width",
+    "height": "Height",
+    "unit": "Unit",
+    "units": {
+      "ft": { "short": "ft", "long": "feet" },
+      "in": { "short": "in", "long": "inches" },
+      "cm": { "short": "cm", "long": "centimetres" },
+      "mm": { "short": "mm", "long": "millimetres" }
+    },
+    "unitName": "{{short}} ({{long}})",
+    "clear": "Clear size",
+    "errors": {
+      "incomplete": "Enter both the width and the height, or leave both empty.",
+      "not-a-number": "Enter a number, such as 8 or 2.5.",
+      "too-small": "That is smaller than 1 cm. Check the number and the unit.",
+      "too-large": "That is larger than 100 m. Check the number and the unit.",
+      "too-thin": "One side is more than 25 times the other. Check the size."
+    },
+    "shapeLabel": "Board shape: {{ratio}}",
+    "shapeFromSize": "Shape from the size",
+    "shapeFromCorners": "Shape from the corners",
+    "about": "about {{ratio}}",
+    "area": {
+      "sq-ft": "{{value}} sq ft",
+      "sq-m": "{{value}} m²"
+    },
+    "tag": "{{width}} × {{height}}",
+    "mismatch": "The corners you marked look closer to {{ratio}}. Check the size, or adjust the corners."
   },
   "notFound": {
     "title": "This page does not exist",
