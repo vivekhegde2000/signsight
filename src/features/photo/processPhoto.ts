@@ -44,16 +44,21 @@ export function canProcessPhotos(): boolean {
 }
 
 function createCanvas({ width, height }: Size): { canvas: AnyCanvas; context: AnyContext } {
-  let canvas: AnyCanvas;
-  if (typeof OffscreenCanvas === 'function') {
-    canvas = new OffscreenCanvas(width, height);
-  } else {
-    canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-  }
   // No alpha channel: photos are opaque, and it keeps transparent PNGs from turning black.
-  const context = canvas.getContext('2d', { alpha: false }) as AnyContext | null;
+  // Each branch gets its own context so the types line up without a cast.
+  let canvas: AnyCanvas;
+  let context: AnyContext | null;
+  if (typeof OffscreenCanvas === 'function') {
+    const offscreen = new OffscreenCanvas(width, height);
+    canvas = offscreen;
+    context = offscreen.getContext('2d', { alpha: false });
+  } else {
+    const element = document.createElement('canvas');
+    element.width = width;
+    element.height = height;
+    canvas = element;
+    context = element.getContext('2d', { alpha: false });
+  }
   if (!context) throw new PhotoError('encode-failed');
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';

@@ -15,8 +15,8 @@ describe('Boards list', () => {
   beforeEach(resetAppState);
 
   it('lists boards with the most recently changed first', async () => {
-    await seedProject('Older shop', 1_000);
-    await seedProject('Newer shop', 2_000);
+    await seedProject('Older shop', { updatedAt: 1_000 });
+    await seedProject('Newer shop', { updatedAt: 2_000 });
     renderApp();
 
     await screen.findByRole('heading', { name: 'Your boards' });
@@ -37,8 +37,8 @@ describe('Boards list', () => {
   });
 
   it('says when a board was last edited', async () => {
-    await seedProject('Fresh', Date.now());
-    await seedProject('Stale', Date.now() - 3 * 60 * 60 * 1000);
+    await seedProject('Fresh', { updatedAt: Date.now() });
+    await seedProject('Stale', { updatedAt: Date.now() - 3 * 60 * 60 * 1000 });
     renderApp();
 
     expect(await screen.findByText('Edited now')).toBeInTheDocument();
@@ -123,8 +123,8 @@ describe('Boards list', () => {
   describe('delete', () => {
     it('asks first, then deletes the board and moves focus to the page heading', async () => {
       const user = userEvent.setup();
-      const doomed = await seedProject('Doomed', 2_000);
-      await seedProject('Kept', 1_000);
+      const doomed = await seedProject('Doomed', { updatedAt: 2_000 });
+      await seedProject('Kept', { updatedAt: 1_000 });
       renderApp();
 
       const menu = await openMenu(user, 'Doomed');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDimensions, formatFileSize, formatRelativeTime } from './format';
+import { formatDimensions, formatFileSize, formatRatio, formatRelativeTime } from './format';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -57,5 +57,22 @@ describe('formatDimensions', () => {
   it('groups digits for the locale', () => {
     expect(formatDimensions(4000, 3000, 'en')).toBe('4,000 × 3,000');
     expect(formatDimensions(640, 480, 'en')).toBe('640 × 480');
+  });
+});
+
+describe('formatRatio', () => {
+  it.each([
+    [3.2, '3.2 : 1'],
+    [4, '4 : 1'],
+    [1, '1 : 1'],
+    [16 / 3, '5.3 : 1'],
+    [0.4, '1 : 2.5'],
+    [1 / 3, '1 : 3'],
+  ])('writes %d as %j, short side first as 1', (aspect, expected) => {
+    expect(formatRatio(aspect, 'en').replaceAll(' ', ' ')).toBe(expected);
+  });
+
+  it('keeps the ratio on one line', () => {
+    expect(formatRatio(3.2, 'en')).not.toContain(' ');
   });
 });

@@ -80,6 +80,23 @@ Every route renders inside the app layout (skip link, header, main, footer, toas
 
 Steps 2–4 run in a module Web Worker (`OffscreenCanvas`); where that is missing, the same code runs on the main thread. Failures are reported as codes (`unsupported-type`, `decode-failed`, `storage-full`…) that the interface explains in plain language.
 
+## Board placement
+
+Step 2 of the workspace (`src/features/placement`, P1-02 and P1-03). The rules live in pure modules; the components only draw and collect input.
+
+| Module                       | Responsibility                                                                                                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/geometry/homography.ts` | 3×3 matrices: square→quad (Heckbert's closed form), quad→quad, rect→quad, inverse, point mapping. Returns `null` for degenerate input instead of `NaN`.                                                           |
+| `lib/geometry/quad.ts`       | What a valid board is (D-019), and `moveCorner` / `translateQuad`, which keep a drag inside those rules by sliding.                                                                                               |
+| `lib/geometry/aspect.ts`     | The board's real width-to-height ratio estimated from its corners (D-018).                                                                                                                                        |
+| `lib/units/length.ts`        | Length units, conversion, locale-aware parsing (any script's digits, `.` or `,`) and formatting.                                                                                                                  |
+| `lib/project/realSize.ts`    | Validates the typed size (both or neither, 1 cm to 100 m per side, at most 25 : 1) and computes ratio and area.                                                                                                   |
+| `lib/project/placement.ts`   | Immutable board updates: `placeBoard`, `resetPlacement`, `resizeBoard`. Each one keeps every design's `aspect` in step with the board and returns the same object when nothing changed, so no needless save runs. |
+
+**Editor.** The photo is drawn as an `<img>` with two SVG layers in the same 0..1 box (a shade outside the board and the outline). Corner handles are real `<button>`s, so they get focus, a label and arrow-key moves. Pointer events use pointer capture; the live quad is React state during a drag and is written to the project store once, on release (one auto-save per drag, D-019 rules applied at every move). `touch-action: none` on the handles and the board only, so the page still scrolls and pinch-zooms elsewhere. The loupe is a canvas that copies the on-screen image at 3× around the corner, on the side away from the finger.
+
+**Unit preference** is stored in the `settings` table through `src/db/settings.ts` (typed keys, values checked on read).
+
 ## Rendering pipeline
 
 The design is edited **flat** (front-on) in Konva. The compositor places it on the photo **in perspective**. On mobile these are two tabs (Design / Preview); on desktop they sit side by side.
@@ -190,7 +207,7 @@ type MaterialId = 'flex' | 'acp-3d' | 'glow-box' | 'neon' | 'acrylic'; // Phase 
 | `rateCard` | `materialId`             | Phase 2: prices per material             |
 
 - **Images are stored as raw bytes plus a MIME type, not as `Blob` objects** (D-016). Each image belongs to exactly one project (`projectId`): duplicating a project copies its images, deleting it deletes them, always in one transaction.
-- All reads and writes go through the repository in `src/db/projects.ts`. Screens read with Dexie live queries, so a change in another tab shows up without a reload.
+- All reads and writes go through the repositories in `src/db/projects.ts` and `src/db/settings.ts`. Screens read with Dexie live queries, so a change in another tab shows up without a reload.
 - Auto-save is debounced (about 500 ms after the last change), and flushed at once when the page is hidden or the workspace is left. Writes never overlap; a project deleted in another tab is never brought back by a late save.
 - `schemaVersion` plus Dexie version upgrades handle migrations. Every migration has a unit test.
 - Ask the browser for persistent storage (`navigator.storage.persist()`) so saved projects are not evicted.
@@ -210,7 +227,7 @@ signsight/
 │  │  ├─ photo/              # photo preparation: validate, decode, orient, scale (worker)
 │  │  ├─ workspace/          # one board's screen: name, steps, photo (grows with M2–M6)
 │  │  ├─ flow/               # the five steps of the core flow, shared by welcome and workspace
-│  │  ├─ placement/          # 4-corner editor, loupe
+│  │  ├─ placement/          # step 2: 4-corner editor, loupe, real size form
 │  │  ├─ designer/           # Konva editor, element panels, templates
 │  │  ├─ render/             # WebGL2 compositor, shaders, materials
 │  │  ├─ compare/            # before/after, variants side by side

@@ -6,6 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] — Board placement (M2)
+
+### Added
+
+- **Mark where the board goes** (P1-02): step 2 of the workspace. Four corner handles over the photo, dragged with a finger or a mouse; a magnifier (loupe) shows the photo at 3× under the corner being dragged, on the side away from the finger. Dragging inside the outline moves the whole board. Escape or a cancelled touch puts the corners back. Each drag is saved once, when it ends.
+- Corners can also be moved with the keyboard: each handle is a button, and the arrow keys move it 1 pixel (10 with Shift). Screen readers hear the new position.
+- The outline can never fold over itself, leave the photo or close into a sliver: a corner that would do so slides along the nearest allowed edge instead (D-019). "Reset corners" returns them to the start.
+- **Real size** (P1-03): an optional width and height in feet, inches, centimetres or millimetres. Numbers can be typed with a comma or with Kannada or Devanagari digits. The chosen unit is remembered on the device. A drawing shows the board's shape, ratio and area, and the outline on the photo is labelled with the size.
+- When no size is given, the board's shape is estimated from the corners with a perspective correction, not read off the photo as drawn (D-018). A note appears when a typed size and the marked corners disagree a lot.
+- `lib/geometry`: homography from four points (and from a rectangle or another quad), inverse, point mapping, quad checks and the aspect estimate, with tests against known point sets and synthetic camera photos.
+- `lib/units` (length parsing, conversion and formatting) and a small settings repository on top of the existing `settings` table.
+- Tests: geometry, units, size rules and placement rules (Vitest); the editor with keyboard and screen-reader announcements (Testing Library); mouse and touch drags, the loupe's pixels, saving across reloads and accessibility in both themes (Playwright, Chromium and WebKit).
+
+### Changed
+
+- The step rail now shows which step is current ("Now") and which are done.
+- A new board's design starts with the shape estimated from its starting corners instead of a fixed 3.2 : 1.
+
+### Fixed
+
+- A type assertion in the photo pipeline that lint flagged only some of the time (depending on how the file was resolved) has been removed.
+
 ## [0.2.0] — Photo and projects (M1)
 
 ### Added

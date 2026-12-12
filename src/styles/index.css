@@ -134,6 +134,26 @@
   --handle: #0e1020;
 }
 
+/* Marks drawn over the user's own photo (features/placement). A photo can be
+   any colour, so every mark pairs a light and a dark tone, the way a sign
+   painter outlines letters to read on any wall. Night swaps marigold for the
+   sodium-lamp amber of the night theme. */
+.placement {
+  --mark-line: #f2a20f; /* marigold */
+  --mark-halo: rgb(24 18 12 / 0.72);
+  --mark-shade: rgb(24 18 12 / 0.36);
+  --mark-handle: #fbf8f2;
+  --mark-ink: #1e1a15;
+}
+
+[data-theme='night'] .placement {
+  --mark-line: #ffb83d;
+  --mark-halo: rgb(6 8 20 / 0.8);
+  --mark-shade: rgb(6 8 20 / 0.48);
+  --mark-handle: #fff4df;
+  --mark-ink: #0e1020;
+}
+
 /* ── Tailwind theme mapping ───────────────────────────────────────────────── */
 
 @theme inline {

@@ -115,3 +115,17 @@ Short records of key decisions. Add new ones at the bottom; do not rewrite old o
 **Decision:** Use React Router (data router) with the workspace as a lazy route.
 **Why:** Boards need real URLs (reload, back button, bookmarks), and later milestones add steps inside a board. React Router is the standard, MIT-licensed choice, with route-level code splitting and error boundaries built in.
 **Consequences:** About 30 KB gzipped in the first load. Netlify's SPA fallback (already configured) serves the app for every path.
+
+### D-018 · Board shape: real size if given, otherwise a perspective estimate
+
+**Date:** 2026-12-12
+**Decision:** Every design's `aspect` comes from the board: the typed real size when there is one, otherwise `estimateAspect(corners, photoAspect)` in `lib/geometry/aspect.ts`. The estimate follows Zhang & He (2007): it measures the camera's focal length from the quad's vanishing points (principal point at the photo centre) and recovers the rectangle's true width-to-height ratio. When the vanishing points are too weak to measure the focal length (a board photographed nearly square-on, or with one pair of edges parallel), it uses a typical phone focal length (0.6 × the photo diagonal). The two are blended smoothly by how well the focal length can be measured, so the shape does not jump while a corner is dragged. Results are clamped to 1 : 25–25 : 1.
+**Why:** Shop boards are usually photographed from below and to one side, so the ratio of the outline as drawn on the photo is wrong by 20–50 %, and the design would be stretched in the preview. Asking for the size first would slow down casual users (D-008). The closed form needs no dependency and runs in microseconds on every drag.
+**Consequences:** Tests use synthetic pinhole photos with known focal lengths and noisy corners: within 15 % for a single vanishing point, within 5 % with noise, and < 1 % change per drag step. A typed size always wins, and a note appears when it disagrees with the corners by more than × 1.25.
+
+### D-019 · Corners always form a valid board
+
+**Date:** 2026-12-12
+**Decision:** Corner positions in a project are always a convex quad, ordered clockwise from the top-left, inside the photo, with edges of at least 1.5 % and corners of at least 12°, measured in square pixels rather than 0..1 units. The editor enforces this while dragging: a corner that would break a rule slides to the nearest allowed point (along one axis or back along its path), and moving the whole board stops at the photo edges. `placeBoard` refuses an invalid quad, and damaged stored corners are shown as the defaults.
+**Why:** A folded or degenerate quad has no usable homography (M3 needs its inverse), and an error after the fact is harder to understand than a handle that simply will not go further. Checking in square pixels keeps the angle rule meaningful on portrait and panorama photos.
+**Consequences:** `lib/geometry/quad.ts` owns the rules and is tested on its own; the UI never shows an invalid state. Boards that really are seen almost edge-on (corners under 12°) cannot be marked, which is acceptable for signage.

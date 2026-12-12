@@ -42,9 +42,9 @@ Each milestone ends with a working, deployed app. Feature IDs refer to [Product]
 
 ### M2 · Board placement (P1-02, P1-03)
 
-- [ ] `lib/geometry`: homography from 4 points, inverse, point mapping — with unit tests
-- [ ] 4-corner editor with touch and mouse drag, loupe, reset
-- [ ] Optional real size input with unit selection; aspect estimate when empty
+- [x] `lib/geometry`: homography from 4 points, inverse, point mapping — with unit tests
+- [x] 4-corner editor with touch and mouse drag, loupe, reset
+- [x] Optional real size input with unit selection; aspect estimate when empty
 
 **Done when:** corners can be placed precisely on a phone, and geometry tests pass for known point sets.
 

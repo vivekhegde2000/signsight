@@ -4,6 +4,12 @@
  * Pure types and factories: no React, no DOM, no database. Everything here is
  * plain JSON-compatible data, so it can be stored, exported and migrated.
  */
+import { estimateAspect } from '@/lib/geometry/aspect';
+import { copyQuad, type Quad } from '@/lib/geometry/point';
+import type { LengthUnit } from '@/lib/units/length';
+
+export type { Point, Quad } from '@/lib/geometry/point';
+export { LENGTH_UNITS, type LengthUnit } from '@/lib/units/length';
 
 /** Bump when the stored shape of a project changes, and add a migration in src/db. */
 export const PROJECT_SCHEMA_VERSION = 1;
@@ -15,18 +21,19 @@ export const MAX_VARIANTS_PER_BOARD = 3;
 
 // ── Geometry ────────────────────────────────────────────────────────────────
 
-/** A point in photo space: both axes run 0..1, independent of photo resolution. */
-export interface Point {
-  x: number;
-  y: number;
+/**
+ * The widest and tallest board shapes (width ÷ height). A 25 : 1 strip covers
+ * a long fascia above a row of shutters; anything beyond is almost certainly a
+ * typing mistake, and would leave the design too thin to work on.
+ */
+export const MIN_BOARD_ASPECT = 1 / 25;
+export const MAX_BOARD_ASPECT = 25;
+
+export function clampAspect(aspect: number): number {
+  return Math.min(MAX_BOARD_ASPECT, Math.max(MIN_BOARD_ASPECT, aspect));
 }
 
-/** Board corners in photo space, always ordered top-left, top-right, bottom-right, bottom-left. */
-export type Quad = readonly [Point, Point, Point, Point];
-
-export const LENGTH_UNITS = ['ft', 'in', 'cm', 'mm'] as const;
-export type LengthUnit = (typeof LENGTH_UNITS)[number];
-
+/** A board's real size, as the user entered it. */
 export interface RealSize {
   width: number;
   height: number;
@@ -134,27 +141,43 @@ export const DEFAULT_CORNERS: Quad = [
   { x: 0.2, y: 0.42 },
 ];
 
-/** A common shop board proportion (for example 8 ft × 2.5 ft). */
+/**
+ * A common shop board proportion (for example 8 ft × 2.5 ft). Used only when
+ * the photo's shape is unknown; otherwise a new board takes the shape of its
+ * default corners on the photo.
+ */
 export const DEFAULT_DESIGN_ASPECT = 3.2;
 
 const DEFAULT_BACKGROUND: Fill = { type: 'solid', color: '#c93d1c' };
 
-export function createDesign(createId: IdFactory, name: string): Design {
+export function createDesign(
+  createId: IdFactory,
+  name: string,
+  aspect: number = DEFAULT_DESIGN_ASPECT,
+): Design {
   return {
     id: createId(),
     name,
-    aspect: DEFAULT_DESIGN_ASPECT,
+    aspect,
     material: 'flex',
     background: { ...DEFAULT_BACKGROUND },
     elements: [],
   };
 }
 
-export function createBoard(createId: IdFactory, variantName: string): Board {
+/**
+ * A new board at the default position. With the photo's shape (width ÷
+ * height), its design starts with the shape the default corners show on that
+ * photo, so placement and design agree from the start.
+ */
+export function createBoard(createId: IdFactory, variantName: string, photoAspect?: number): Board {
+  const estimated = photoAspect === undefined ? null : estimateAspect(DEFAULT_CORNERS, photoAspect);
   return {
     id: createId(),
-    corners: DEFAULT_CORNERS.map((point) => ({ ...point })) as unknown as Quad,
-    variants: [createDesign(createId, variantName)],
+    corners: copyQuad(DEFAULT_CORNERS),
+    variants: [
+      createDesign(createId, variantName, clampAspect(estimated ?? DEFAULT_DESIGN_ASPECT)),
+    ],
     activeVariant: 0,
   };
 }
@@ -165,6 +188,8 @@ export interface NewProjectInput {
   variantName: string;
   photoId: string;
   thumbnailId: string;
+  /** The photo's width ÷ height, when known. */
+  photoAspect?: number;
   now: number;
 }
 
@@ -175,7 +200,7 @@ export function createProject(createId: IdFactory, input: NewProjectInput): Proj
     name: input.name,
     photoId: input.photoId,
     thumbnailId: input.thumbnailId,
-    boards: [createBoard(createId, input.variantName)],
+    boards: [createBoard(createId, input.variantName, input.photoAspect)],
     createdAt: input.now,
     updatedAt: input.now,
   };
@@ -234,7 +259,7 @@ export function cloneProject(
     boards: source.boards.map((board) => ({
       ...board,
       id: createId(),
-      corners: board.corners.map((point) => ({ ...point })) as unknown as Quad,
+      corners: copyQuad(board.corners),
       ...(board.realSize ? { realSize: { ...board.realSize } } : {}),
       variants: board.variants.map((design) => ({
         ...structuredClone(design),

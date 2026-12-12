@@ -38,6 +38,20 @@ export function formatFileSize(bytes: number, locale: string): string {
   }).format(Math.max(value, bytes > 0 ? 1 : 0));
 }
 
+/**
+ * A shape as a ratio with the short side as 1: "3.2 : 1" for a wide board,
+ * "1 : 2.5" for a tall one. No-break spaces keep it on one line.
+ */
+export function formatRatio(aspect: number, locale: string): string {
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const [wide, tall] =
+    aspect >= 1 ? [number.format(aspect), '1'] : ['1', number.format(1 / aspect)];
+  return [wide, ':', tall].join(NO_BREAK_SPACE);
+}
+
+/** Written as a code point: Prettier turns a \u00a0 escape into an invisible character. */
+const NO_BREAK_SPACE = String.fromCodePoint(0xa0);
+
 /** "4,000 × 3,000" */
 export function formatDimensions(width: number, height: number, locale: string): string {
   const number = new Intl.NumberFormat(locale);

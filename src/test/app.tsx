@@ -22,23 +22,43 @@ export async function resetAppState(): Promise<void> {
 
 let seeded = 0;
 
+interface SeedOptions {
+  updatedAt?: number;
+  /** Also store a photo record of this pixel size (its bytes are not a real image). */
+  photo?: { width: number; height: number };
+}
+
 /**
- * Put a board straight into the database. Its images are left out: these tests
- * are about the screens, which cope with an image that is missing.
+ * Put a board straight into the database. Its images are left out unless a
+ * photo is asked for: most tests are about screens that cope with a missing image.
  */
-export async function seedProject(name: string, updatedAt = Date.now()): Promise<Project> {
+export async function seedProject(
+  name: string,
+  { updatedAt = Date.now(), photo }: SeedOptions = {},
+): Promise<Project> {
   seeded += 1;
   const prefix = `seed-${String(seeded)}`;
   let part = 0;
-  const project: Project = {
-    ...createProject(() => `${prefix}-${String(part++)}`, {
-      name,
-      variantName: 'Option 1',
-      photoId: `${prefix}-photo`,
-      thumbnailId: `${prefix}-thumbnail`,
-      now: updatedAt,
-    }),
-  };
+  const project: Project = createProject(() => `${prefix}-${String(part++)}`, {
+    name,
+    variantName: 'Option 1',
+    photoId: `${prefix}-photo`,
+    thumbnailId: `${prefix}-thumbnail`,
+    ...(photo ? { photoAspect: photo.width / photo.height } : {}),
+    now: updatedAt,
+  });
   await db.projects.add(project);
+  if (photo) {
+    await db.blobs.add({
+      id: project.photoId,
+      projectId: project.id,
+      kind: 'photo',
+      bytes: new ArrayBuffer(16),
+      type: 'image/jpeg',
+      width: photo.width,
+      height: photo.height,
+      createdAt: updatedAt,
+    });
+  }
   return project;
 }

@@ -16,4 +16,4 @@ export const FLOW_STEPS = [
 export type FlowStepKey = (typeof FLOW_STEPS)[number]['key'];
 
 /** Steps that work in this release. The rest are shown as coming soon. */
-export const AVAILABLE_STEPS: ReadonlySet<FlowStepKey> = new Set<FlowStepKey>(['photo']);
+export const AVAILABLE_STEPS: ReadonlySet<FlowStepKey> = new Set<FlowStepKey>(['photo', 'place']);

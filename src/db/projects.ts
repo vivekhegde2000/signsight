@@ -113,6 +113,7 @@ export function createProjectsRepository({
           variantName: input.variantName,
           photoId,
           thumbnailId,
+          photoAspect: input.photo.width / input.photo.height,
           now: createdAt,
         });
 

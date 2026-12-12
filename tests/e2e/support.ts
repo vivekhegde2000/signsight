@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Collect console errors and CSP violations so any of them fails the test. */
 export function trackPageErrors(page: Page): string[] {
@@ -266,6 +266,73 @@ export async function storedBlobs(page: Page): Promise<StoredBlobInfo[]> {
 
 export function storedProjects(page: Page): Promise<{ id: string; name: string }[]> {
   return readTable(page, 'projects');
+}
+
+export interface StoredBoard {
+  corners: { x: number; y: number }[];
+  realSize?: { width: number; height: number; unit: string };
+  variants: { aspect: number }[];
+}
+
+/** The first board of the only stored project. */
+export async function storedBoard(page: Page): Promise<StoredBoard> {
+  const projects = await readTable<{ boards: StoredBoard[] }>(page, 'projects');
+  const board = projects[0]?.boards[0];
+  if (projects.length !== 1 || !board) throw new Error('expected exactly one project with a board');
+  return board;
+}
+
+// ── Pointer ──────────────────────────────────────────────────────────────────
+
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
+export async function centreOf(locator: Locator): Promise<ScreenPoint> {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('element is not visible');
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** A point on the photo, from photo-space coordinates (0..1). */
+export async function photoPoint(photo: Locator, x: number, y: number): Promise<ScreenPoint> {
+  const box = await photo.boundingBox();
+  if (!box) throw new Error('photo is not visible');
+  return { x: box.x + x * box.width, y: box.y + y * box.height };
+}
+
+/** Press, move in small steps, optionally check something mid-drag, then release. */
+export async function mouseDrag(
+  page: Page,
+  from: ScreenPoint,
+  to: ScreenPoint,
+  { whileHeld }: { whileHeld?: () => Promise<void> } = {},
+): Promise<void> {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 12 });
+  await whileHeld?.();
+  await page.mouse.up();
+}
+
+/** A real one-finger touch drag (Chromium only: sent through the DevTools protocol). */
+export async function touchDrag(page: Page, from: ScreenPoint, to: ScreenPoint): Promise<void> {
+  const client = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', point?: ScreenPoint) =>
+    client.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: point ? [{ x: point.x, y: point.y }] : [],
+    });
+  await touch('touchStart', from);
+  for (let step = 1; step <= 12; step += 1) {
+    await touch('touchMove', {
+      x: from.x + ((to.x - from.x) * step) / 12,
+      y: from.y + ((to.y - from.y) * step) / 12,
+    });
+  }
+  await touch('touchEnd');
+  await client.detach();
 }
 
 export function storedSettings(page: Page): Promise<{ key: string; value: unknown }[]> {

@@ -5,6 +5,7 @@ import {
   collectBlobIds,
   createProject,
   DEFAULT_CORNERS,
+  DEFAULT_DESIGN_ASPECT,
   normalizeProjectName,
   PROJECT_NAME_MAX_LENGTH,
   PROJECT_SCHEMA_VERSION,
@@ -101,6 +102,33 @@ describe('createProject', () => {
     expect(corners).toEqual(DEFAULT_CORNERS);
     expect(corners).not.toBe(DEFAULT_CORNERS);
     expect(corners?.[0]).not.toBe(DEFAULT_CORNERS[0]);
+  });
+
+  it('gives the first design the shape of the default corners on the photo', () => {
+    const landscape = createProject(sequentialIds(), {
+      name: 'Wide photo',
+      variantName: 'Option 1',
+      photoId: 'p',
+      thumbnailId: 't',
+      photoAspect: 4 / 3,
+      now: 1,
+    });
+    const portrait = createProject(sequentialIds(), {
+      name: 'Tall photo',
+      variantName: 'Option 1',
+      photoId: 'p',
+      thumbnailId: 't',
+      photoAspect: 3 / 4,
+      now: 1,
+    });
+
+    // The default corners span 60 % of the width and 20 % of the height.
+    expect(landscape.boards[0]?.variants[0]?.aspect).toBeCloseTo((0.6 * 4) / 3 / 0.2, 9);
+    expect(portrait.boards[0]?.variants[0]?.aspect).toBeCloseTo((0.6 * 3) / 4 / 0.2, 9);
+  });
+
+  it('falls back to a common shop board shape when the photo’s shape is unknown', () => {
+    expect(sampleProject().boards[0]?.variants[0]?.aspect).toBe(DEFAULT_DESIGN_ASPECT);
   });
 
   it('is plain data that survives a structured clone unchanged', () => {
